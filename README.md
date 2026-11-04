@@ -1,5 +1,7 @@
 # WeMD · Page to Markdown (WeChat-ready)
 
+[![Featured on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1302571&theme=light)](https://www.producthunt.com/products/wemd?utm_source=badge-featured&utm_medium=badge)
+
 [中文说明 →](README.zh-CN.md)
 
 ![WeMD](docs/screenshots/promo_large_1400x560.png)

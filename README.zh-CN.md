@@ -1,5 +1,7 @@
 # WeMD · 网页/公众号转 Markdown
 
+[![Featured on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1302571&theme=light)](https://www.producthunt.com/products/wemd?utm_source=badge-featured&utm_medium=badge)
+
 [English README →](README.md)
 
 > 把任意网页——包括微信公众号文章——一键转换成干净、适合大模型输入的 Markdown，全部在你的浏览器本地完成，并在粘贴前**量化显示 token 节省**。
