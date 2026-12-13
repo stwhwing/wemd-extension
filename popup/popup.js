@@ -28,6 +28,12 @@ var I18N = {
     err_no_result: "No result", err_convert_failed: "Conversion failed",
     err_browser_internal: "Cannot convert browser-internal pages",
     err_inject: "Cannot inject into this page (e.g. Web Store)",
+    err_no_selection: "Nothing selected — select some text on the page first",
+    err_shell_page: "No article body on this page (feed / app shell) — open a specific article",
+    err_no_readable: "Could not extract readable content from this page",
+    err_page_unreachable: "This tab is gone (closed or crashed) — reopen the page and retry",
+    err_page_loading: "This page is still loading — wait for it to finish, then retry",
+    err_page_frozen: "The browser froze this background tab — switch to it once, then retry",
     gh_link: "GitHub", site_link: "Website", fb_link: "Feedback",
     fm_label: "Front-matter template (Pro)",
     fm_ph: "---\ntitle: {{title}}\nurl: {{url}}\nsite: {{site}}\nauthor: {{author}}\ndate: {{date}}\n---",
@@ -58,6 +64,12 @@ var I18N = {
     err_no_result: "无结果", err_convert_failed: "转换失败",
     err_browser_internal: "此页面无法转换（浏览器内部页）",
     err_inject: "此页面无法注入脚本（如 Web Store 页）",
+    err_no_selection: "未选中内容——请先在页面上选中要转换的文字",
+    err_shell_page: "此页面没有可提取的正文（信息流/导航壳页）——请打开具体文章",
+    err_no_readable: "无法从此页面提取正文",
+    err_page_unreachable: "该标签页已不存在（关闭或崩溃）——请重新打开页面后重试",
+    err_page_loading: "页面仍在加载——等它加载完成后再试",
+    err_page_frozen: "浏览器冻结了这个后台标签页——切到该标签页一次后再试",
     gh_link: "GitHub", site_link: "网站", fb_link: "反馈",
     fm_label: "Front-matter 模板（Pro）",
     fm_ph: "---\ntitle: {{title}}\nurl: {{url}}\nsite: {{site}}\nauthor: {{author}}\ndate: {{date}}\n---",
@@ -66,7 +78,19 @@ var I18N = {
   }
 };
 
-function t(key) { return (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key; }
+function lookup(key) {
+  // R7 fix (2026-12-08): presence must be tested with hasOwnProperty, not `||`.
+  // The EN table deliberately maps some labels to "" (e.g. ai_label_cn — EN
+  // shows no direct/proxy hint at all). With `||`, an empty string looked
+  // "missing", fell through to the key name and was rendered as literal text
+  // ("ai_label_cn") in the UI.
+  var tbl = I18N[LANG] || {};
+  if (Object.prototype.hasOwnProperty.call(tbl, key)) return tbl[key];
+  if (Object.prototype.hasOwnProperty.call(I18N.en, key)) return I18N.en[key];
+  return null;
+}
+
+function t(key) { var v = lookup(key); return v === null ? key : v; }
 
 function applyLang() {
   document.documentElement.lang = LANG === "zh" ? "zh" : "en";
@@ -97,12 +121,29 @@ function applyLang() {
   else { parent.insertBefore(cnRow, glRow); }
   $("lang-en").classList.toggle("active", LANG === "en");
   $("lang-zh").classList.toggle("active", LANG === "zh");
+  // D9: re-translate the visible status hint (see STATUS_KEY above).
+  var stEl = $("status");
+  if (STATUS_KEY && stEl && !stEl.classList.contains("hidden")) {
+    stEl.textContent = t(STATUS_KEY);
+  }
   renderProBar();
+  // R7 fix (2026-12-08): the result block is written by render(), not by
+  // data-i18n, so switching language used to leave the previous language's
+  // basis line on screen until the user pressed Re-convert.
+  if (LAST) $("basis").textContent = t("basis_prefix") + LAST.basis;
 }
 
 function $(id) { return document.getElementById(id); }
 
-function showStatus(msg, isErr) {
+// D9 (2026-12-13, full-048 retest): the status line is written imperatively, so
+// it was the one piece of text applyLang() never touched — a hint shown before
+// the switch kept the old language (measured on Firefox: "Nothing selected —
+// select some text on the page first" stayed English after switching to 中文).
+// Remember the i18n key so applyLang() can re-translate the visible hint.
+var STATUS_KEY = null;
+
+function showStatus(msg, isErr, key) {
+  STATUS_KEY = key || null;
   var el = $("status");
   el.textContent = msg;
   el.className = "status" + (isErr ? " err" : "");
@@ -112,6 +153,7 @@ function showStatus(msg, isErr) {
 function render(res) {
   LAST = res;
   $("status").classList.add("hidden");
+  STATUS_KEY = null;
   $("title").textContent = res.title || "(untitled)";
   $("url").textContent = res.url || "";
   $("ver").textContent = chrome.runtime.getManifest().version;
@@ -124,7 +166,7 @@ function render(res) {
   ["stats", "preview", "copy", "download", "reconvert", "airow", "airow2"].forEach(function (id) {
     $(id).classList.remove("hidden");
   });
-  if (res.feedLike) showStatus(t("feed_hint"), false);
+  if (res.feedLike) showStatus(t("feed_hint"), false, "feed_hint");
 }
 
 // --- Pro license --------------------------------------------------------------
@@ -135,7 +177,23 @@ function render(res) {
 async function getDeviceId() {
   const s = await chrome.storage.local.get("deviceId");
   if (s.deviceId) return s.deviceId;
-  const id = (crypto.randomUUID ? crypto.randomUUID() : "dev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10));
+  // D4 fix (2026-12-13): derive a STABLE id from the extension id + this browser's
+  // own UA/profile traits, so uninstall → reinstall on the same browser reuses the
+  // same device slot instead of consuming a new one. No hardware fingerprinting.
+  // D4b fix (2026-12-13): digits are stripped from the UA before hashing. A full UA
+  // embeds the browser version (Chrome/158.0.8127.108), so every major update would
+  // change the hash and burn a fresh device slot — 5 upgrades and the license is full.
+  // Stripping digits keeps the browser/OS family but makes the id version-invariant.
+  let id;
+  try {
+    const uaStable = navigator.userAgent.replace(/\d+/g, "");
+    const seed = [chrome.runtime.id, uaStable, navigator.platform, navigator.language, screen.colorDepth].join("|");
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
+    const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    id = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20, 32);
+  } catch (e) {
+    id = crypto.randomUUID ? crypto.randomUUID() : "dev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+  }
   await chrome.storage.local.set({ deviceId: id });
   return id;
 }
@@ -240,7 +298,20 @@ chrome.runtime.onMessage.addListener(function (msg) {
 // round-5 retest showed "Unable to load script: moz-extension://<uuid>/popup/
 // content/libs/readability.js". Absolute paths ("/content/...") resolve from
 // the extension root on Firefox AND Chrome alike.
-var RUNNER_LIBS = ["/content/libs/readability.js", "/content/libs/turndown.js", "/content/extractor.js"];
+// v0.4.8: adapter files MUST be injected on BOTH channels — the popup path
+// (here) and the service-worker/background path (background.js RUNNER_LIBS).
+// Round-1 real-device test found the popup list missing them: the adapter
+// registry was undefined and every site silently fell back to 0.4.7 (fake
+// green from static-only regression checks).
+var RUNNER_LIBS = [
+  "/content/libs/readability.js",
+  "/content/libs/turndown.js",
+  "/content/adapters/registry.js",
+  "/content/adapters/wechat.js",
+  "/content/adapters/zhihu.js",
+  "/content/adapters/juejin.js",
+  "/content/extractor.js",
+];
 
 // Inject one file; resolve with null on success or a short error string.
 // Checks BOTH the promise rejection / lastError AND results[].error (the
@@ -421,35 +492,68 @@ function sendToAI(id) {
   $(id).addEventListener("click", function () { sendToAI(id); });
 });
 
-function showError(msg) {
-  showStatus(friendlyError(msg) || t("err_convert_failed"), true);
+function friendlyErrorKey(msg) {
+  // D9 (2026-12-13): same mapping as friendlyError, but returns the i18n KEY so
+  // applyLang() can re-render the sentence after a language switch.
+  if (!msg) return null;
+  if (/Cannot access a chrome:\/\//i.test(msg) || /^chrome|^edge|^about:|^devtools:/i.test(msg)) return "err_browser_internal";
+  if (/Cannot access contents of the page/i.test(msg) || /extension's file/i.test(msg)) return "err_inject";
+  if (/^page not reachable/i.test(msg)) return "err_page_unreachable";
+  if (/^page not fully loaded/i.test(msg)) return "err_page_loading";
+  if (/^page is not a normal web page/i.test(msg)) return "err_browser_internal";
+  if (/^page is frozen by the browser/i.test(msg)) return "err_page_frozen";
+  return null;
 }
 
 function friendlyError(msg) {
-  if (!msg) return msg;
-  if (/Cannot access a chrome:\/\//i.test(msg) || /^chrome|^edge|^about:|^devtools:/i.test(msg)) return t("err_browser_internal");
-  if (/Cannot access contents of the page/i.test(msg) || /extension's file/i.test(msg)) return t("err_inject");
-  return msg;
+  var k = friendlyErrorKey(msg);
+  return k ? t(k) : msg;
+}
+
+function runnerErrorInfo(res) {
+  // R7 fix (2026-12-08): the extractor returns a stable `code` alongside its
+  // legacy bilingual `error` string. Show the message for the CURRENT UI
+  // language and only fall back to the legacy sentence for unknown codes.
+  // D9 (2026-12-13): also return the key, so a later language switch can
+  // re-render this exact sentence instead of leaving the old language on screen.
+  if (res && res.code) {
+    var k = "err_" + res.code;
+    if (lookup(k) !== null) return { text: lookup(k), key: k };
+  }
+  return { text: (res && res.error) || "", key: null };
+}
+
+function runnerError(res) {
+  return runnerErrorInfo(res).text;
+}
+
+function showError(msg, key) {
+  showStatus(friendlyError(msg) || t("err_convert_failed"), true, key || null);
 }
 
 function extract(selectionOnly) {
   ["stats", "preview", "copy", "download", "reconvert"].forEach(function (id) {
     $(id).classList.add("hidden");
   });
-  showStatus(t("converting"));
+  showStatus(t("converting"), false, "converting");
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     var tab = tabs && tabs[0];
-    if (!tab || !tab.id || tab.id < 0 || /^chrome|^edge|^about:/.test(tab.url || "")) {
-      showError(t("err_browser_internal"));
+    // v0.4.8: on browser-internal pages tab.url may be EMPTY/unreadable even
+    // with activeTab; treating an empty URL as internal avoids a failed
+    // injection producing the misleading "runner never ran" message.
+    var tabUrl = (tab && tab.url) || "";
+    if (!tab || !tab.id || tab.id < 0 || !tabUrl ||
+        /^(chrome|edge|about|devtools|chrome-extension|moz-extension|view-source):/i.test(tabUrl)) {
+      showError(t("err_browser_internal"), "err_browser_internal");
       return;
     }
     runExtract(tab.id, selectionOnly, function (res, err) {
       // Failure states keep the Re-convert button visible (v0.4.7): transient
       // injection/extract failures are retryable without reopening the popup.
       // Browser-internal pages stay retry-less — re-running cannot succeed.
-      if (err) { showError(friendlyError(err) || t("err_convert_failed")); $("reconvert").classList.remove("hidden"); return; }
-      if (!res) { showError(t("err_no_result")); $("reconvert").classList.remove("hidden"); return; }
-      if (!res.ok) { showError(res.error); $("reconvert").classList.remove("hidden"); return; }
+      if (err) { showError(friendlyError(err) || t("err_convert_failed"), friendlyErrorKey(err)); $("reconvert").classList.remove("hidden"); return; }
+      if (!res) { showError(t("err_no_result"), "err_no_result"); $("reconvert").classList.remove("hidden"); return; }
+      if (!res.ok) { var ei = runnerErrorInfo(res); showError(ei.text, ei.key); $("reconvert").classList.remove("hidden"); return; }
       render(res);
     });
   });

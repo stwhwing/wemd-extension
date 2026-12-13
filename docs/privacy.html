@@ -20,17 +20,17 @@ code{background:var(--card);border-radius:4px;padding:1px 6px}
 <body>
 <div class="wrap">
   <h1>Privacy Policy</h1>
-  <div class="sub">Last updated: 2026-10-11 · WeMD · Page to Markdown (WeChat-ready)</div>
+  <div class="sub">Last updated: 2026-12-13 · WeMD · Page to Markdown (WeChat-ready)</div>
 
-  <div class="hero">EN: WeMD does not collect, transmit, store, or share any of your data. Anywhere. By anyone.<br>中文：WeMD 不收集、不传输、不存储、不共享您的任何数据——任何情况下、对任何一方。</div>
+  <div class="hero">EN: WeMD converts pages locally — your page content never leaves your browser. The only data we receive is what you submit when you activate a Pro license: license key, purchase email, and a locally derived device ID.<br>中文：WeMD 在本地完成转换——网页内容永不离开浏览器。我们唯一收到的数据，是您主动激活 Pro 时提交的许可密钥、购买邮箱与本地派生的设备标识。</div>
 
   <h2>1. What WeMD does / WeMD 做什么</h2>
-  <p><b>EN</b> WeMD converts the web page you are viewing into Markdown, entirely inside your browser, on your machine. <b>Page content never leaves your browser</b> — conversion is 100% local. The extension makes no analytics, telemetry, or tracking requests of any kind. The only network call is <b>Pro license activation</b>, which sends just your license key and email to wemd.zyx.pink for verification — never page content.</p>
-  <p><b>中文</b> WeMD 将您正在浏览的网页转换为 Markdown，全程在您的浏览器内、您的机器上完成。<b>网页内容永不离开您的浏览器</b>——转换 100% 本地。扩展不发出任何统计、遥测或追踪请求。唯一的网络调用是 <b>Pro 许可证激活</b>：仅将您的许可证密钥和邮箱发送至 wemd.zyx.pink 进行验证——绝不发送网页内容。</p>
+  <p><b>EN</b> WeMD converts the web page you are viewing into Markdown, entirely inside your browser, on your machine. <b>Page content never leaves your browser</b> — conversion is 100% local. The extension makes no analytics, telemetry, or tracking requests of any kind. The only network call is <b>Pro license activation</b>, which sends your license key, your purchase email and a locally derived device ID to wemd.zyx.pink for verification — never page content, never URLs, never browsing history. See section 5 for the exact fields.</p>
+  <p><b>中文</b> WeMD 将您正在浏览的网页转换为 Markdown，全程在您的浏览器内、您的机器上完成。<b>网页内容永不离开您的浏览器</b>——转换 100% 本地。扩展不发出任何统计、遥测或追踪请求。唯一的网络调用是 <b>Pro 许可证激活</b>：将您的许可密钥、购买邮箱与本地派生的设备标识发送至 wemd.zyx.pink 进行验证——绝不发送网页内容、不发送访问网址、不发送浏览历史。具体字段见第 5 节。</p>
 
   <h2>2. Data we collect / 我们收集的数据</h2>
-  <p><b>EN</b> None. No account, no sign-in, no cloud sync, no advertising, no analytics, no tracking of any kind. Converted Markdown exists only in memory while the popup is open, until you copy or download it. The extension persists no content.</p>
-  <p><b>中文</b> 无。无账号、无登录、无云同步、无广告、无统计、无任何跟踪。转换出的 Markdown 仅在弹窗打开期间存在于内存中，直到您复制或下载；扩展不持久化任何内容。</p>
+  <p><b>EN</b> Page content: none. No account, no sign-in, no cloud sync, no advertising, no analytics, no tracking of any kind. Converted Markdown exists only in memory while the popup is open, until you copy or download it. The extension persists no page content. The only data that reaches our server is the license activation set described in section 5, and only if you choose to activate a Pro license.</p>
+  <p><b>中文</b> 网页内容：无。无账号、无登录、无云同步、无广告、无统计、无任何跟踪。转换出的 Markdown 仅在弹窗打开期间存在于内存中，直到您复制或下载；扩展不持久化任何网页内容。唯一会到达服务器的数据是第 5 节所述「许可激活数据」，且仅在您主动激活 Pro 时才产生。</p>
 
   <h2>3. Permissions / 权限说明</h2>
   <p><b>EN</b></p>
@@ -50,9 +50,18 @@ code{background:var(--card);border-radius:4px;padding:1px 6px}
   <p><b>EN</b> The conversion pipeline bundles two open-source libraries locally: Mozilla Readability (Apache-2.0) and Turndown (MIT). They run offline in your browser and make no requests.</p>
   <p><b>中文</b> 转换管线本地打包了两个开源库：Mozilla Readability（Apache-2.0）与 Turndown（MIT），均在浏览器内离线运行、不发出任何请求。</p>
 
-  <h2>5. Pro purchases (when available) / Pro 购买（推出后）</h2>
-  <p><b>EN</b> If you purchase a Pro license, the transaction and related data (name, email, payment details) are processed by our payment provider (Paddle) under <a href="https://www.paddle.com/legal/privacy">their privacy policy</a>. WeMD itself still collects nothing; your license key is stored locally in your browser.</p>
-  <p><b>中文</b> 若您购买 Pro 许可，交易及相关数据（姓名、邮箱、支付信息）由我们的支付服务商（Paddle）按其隐私政策处理。WeMD 本身仍不收集任何数据；您的许可密钥仅存储在您的浏览器本地。</p>
+  <h2>5. Pro purchases &amp; license activation / Pro 购买与许可激活</h2>
+  <p><b>EN</b> If you purchase a Pro license, the transaction and related data (name, email, payment details) are processed by our payment provider (Paddle) under <a href="https://www.paddle.com/legal/privacy">their privacy policy</a>. WeMD stores your license key, purchase email and device ID locally in your browser, and the license server stores the same three fields to count device slots.</p>
+  <p><b>中文</b> 若您购买 Pro 许可，交易及相关数据（姓名、邮箱、支付信息）由我们的支付服务商（Paddle）按其隐私政策处理。WeMD 将许可密钥、购买邮箱与设备标识保存在您的浏览器本地；许可服务器保存同样这三个字段，用于统计设备位。</p>
+
+  <h2>5.1 License activation data · 许可激活数据</h2>
+  <p><b>EN</b> Activating a Pro license sends exactly three fields to <code>https://zyx.pink/wemd-api/license/activate</code>:
+  <code>license_key</code>, <code>email</code>, and <code>device_id</code> — a UUID derived locally from browser
+  family, platform, UI language, colour depth and this installation's extension ID (SHA-256). No page content,
+  no URLs, no browsing history. Stored on the license server to enforce the 5-device limit and deleted on request.</p>
+  <p><b>中文</b> 激活 Pro 时仅向 <code>https://zyx.pink/wemd-api/license/activate</code> 发送三个字段：<code>license_key</code>、
+  <code>email</code>、<code>device_id</code>（由浏览器家族、平台、界面语言、色深与本次安装的扩展 ID 本地派生并 SHA-256 哈希）。
+  不含网页内容、不含访问网址、不含浏览历史。服务端保存用于执行「5 台设备」上限，可申请删除。</p>
 
   <h2>6. Changes / 变更</h2>
   <p><b>EN</b> If this policy ever changes, the "Last updated" date above will change with it, and the extension's release notes will call it out.<br><b>中文</b> 如本政策发生变更，上方日期将随之更新，并会在扩展发布说明中提示。</p>

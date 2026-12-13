@@ -30,6 +30,8 @@
       none: "No convertible tabs found.",
       downloading: "Merging & exporting…",
       done: function (n, tok) { return "✅ Exported " + n + " tabs (~" + tok + " tok) — check your downloads."; },
+      exportFail: function (e) { return "❌ Export failed — " + String(e || "unknown error").slice(0, 120); },
+      imgFail: function (n) { return " (" + n + " image(s) failed)"; },
       srcFail: function (u, e) { return String(u).slice(0, 60) + " — " + String(e || "").slice(0, 80); },
     },
     zh: {
@@ -49,6 +51,8 @@
       none: "没有可转换的标签页。",
       downloading: "合并导出中…",
       done: function (n, tok) { return "✅ 已合并导出 " + n + " 个标签页（约 " + tok + " tok），请查看下载。"; },
+      exportFail: function (e) { return "❌ 导出失败 — " + String(e || "未知错误").slice(0, 120); },
+      imgFail: function (n) { return "（" + n + " 张图片失败）"; },
       srcFail: function (u, e) { return String(u).slice(0, 60) + " — " + String(e || "").slice(0, 80); },
     },
   };
@@ -56,6 +60,18 @@
 
   function $(id) { return document.getElementById(id); }
   function show(id) { $(id).classList.remove("hidden"); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  // R8 (2026-12-10): Firefox rejects chrome.downloads.download({url:"data:…"})
+  // with "Access denied for URL data:text/markdown…" — Chromium accepts it.
+  // blob: URLs work on both engines, so every markdown export goes through
+  // this helper. The object URL is revoked only after the download has been
+  // handed to the browser, so the fetch cannot lose its source.
+  function wemdMdUrl(md) {
+    var url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 120000);
+    return url;
+  }
 
   function bgExtract(tabId) {
     return new Promise(function (resolve) {
@@ -93,6 +109,28 @@
     var rows = $("p-rows");
     var parts = [];
     var done = 0;
+    // D1 fix (2026-12-11, real-device evidence): Chromium freezes background
+    // tabs. chrome.scripting.executeScript into a frozen tab raises no error but
+    // the injected code never executes, so extraction died on the 10s runner
+    // timeout ("runner never ran (injection had no effect)") — in the Edge run
+    // 12 of 14 tabs were frozen and none of them converted. Activate the tab,
+    // wait until it is unfrozen and loaded, then extract; restore the original
+    // active tab when the loop is done. Firefox has no frozen/discarded flag,
+    // so the guard short-circuits and behaviour there is unchanged.
+    var origActive = 0;
+    for (var oi = 0; oi < targets.length; oi++) {
+      if (targets[oi].active) { origActive = targets[oi].id; break; }
+    }
+    async function wakeTab(t) {
+      if (!t.frozen && !t.discarded && t.status === "complete") return;
+      try { await chrome.tabs.update(t.id, { active: true }); } catch (e) { return; }
+      for (var w = 0; w < 40; w++) {
+        await sleep(250);
+        var cur;
+        try { cur = await chrome.tabs.get(t.id); } catch (e) { return; }
+        if (!cur.frozen && !cur.discarded && cur.status === "complete") return;
+      }
+    }
     for (var i = 0; i < targets.length; i++) {
       var tab = targets[i];
       var row = document.createElement("div");
@@ -107,6 +145,7 @@
       rows.appendChild(row);
       line.textContent = S.converting(done + 1, targets.length, (tab.title || "").slice(0, 40));
 
+      await wakeTab(tab);
       var res = await bgExtract(tab.id);
       done++;
       if (res && res.ok && res.md) {
@@ -131,6 +170,7 @@
         rows.appendChild(why);
       }
     }
+    if (origActive) { try { await chrome.tabs.update(origActive, { active: true }); } catch (e) {} }
     if (!parts.length) {
       line.textContent = S.none;
       return;
@@ -145,6 +185,7 @@
       line.textContent = S.downloading;
       var plan = wemdPlanImageExports(merged);
       var folder = "wemd-export-" + new Date().toISOString().slice(0, 10);
+      var imgFail = 0;
       for (var im = 0; im < plan.images.length; im++) {
         line.textContent = S.imgDl(im + 1, plan.images.length);
         try {
@@ -154,26 +195,45 @@
             saveAs: false,
             conflictAction: "uniquify",
           });
-        } catch (e) { /* one failed image must not kill the export */ }
+        } catch (e) { imgFail++; /* one failed image must not kill the export */ }
       }
-      await chrome.downloads.download({
-        url: "data:text/markdown;charset=utf-8," + encodeURIComponent(plan.md),
-        filename: folder + "/wemd-batch.md",
-        saveAs: false,
-        conflictAction: "uniquify",
-      });
-      line.textContent = S.folderDone(targets.length, folder);
+      try {
+        await chrome.downloads.download({
+          url: wemdMdUrl(plan.md),
+          filename: folder + "/wemd-batch.md",
+          saveAs: false,
+          conflictAction: "uniquify",
+        });
+      } catch (e) {
+        line.textContent = S.exportFail(e && e.message ? e.message : e) + (imgFail ? S.imgFail(imgFail) : "");
+        return;
+      }
+      line.textContent = S.folderDone(targets.length, folder) + (imgFail ? S.imgFail(imgFail) : "");
       $("preview").textContent = plan.md.slice(0, 4000) + (plan.md.length > 4000 ? "\n\n…" : "");
       show("result");
       return;
     }
     line.textContent = S.downloading;
     var stamp = new Date().toISOString().slice(0, 10);
-    await chrome.downloads.download({
-      url: "data:text/markdown;charset=utf-8," + encodeURIComponent(merged),
-      filename: "wemd-batch-" + stamp + ".md",
-      saveAs: true,
-    });
+    try {
+      // D7 (2026-12-13, full-048 retest): this used to pass saveAs: true.
+      // chrome.downloads.download() resolves as soon as the download is QUEUED,
+      // so with saveAs: true the line below printed "✅ Exported N tabs — check
+      // your downloads" while the file was still sitting in a Save-As dialog
+      // nobody had answered. Measured on Chrome 158 + Edge 147: the UI reported
+      // success, D:\Download contained no wemd-batch-*.md at all (only an
+      // orphan 14,895 B .tmp from the aborted stream). The image-folder branch
+      // above already uses saveAs: false, and so does the popup's single-page
+      // download, so silent-download is also the consistent behaviour.
+      await chrome.downloads.download({
+        url: wemdMdUrl(merged),
+        filename: "wemd-batch-" + stamp + ".md",
+        saveAs: false,
+      });
+    } catch (e) {
+      line.textContent = S.exportFail(e && e.message ? e.message : e);
+      return;
+    }
     line.textContent = S.done(parts.length, Math.round(merged.length / 4).toLocaleString());
     $("preview").textContent = merged.slice(0, 4000) + (merged.length > 4000 ? "\n\n…" : "");
     show("result");
@@ -207,6 +267,14 @@
       $("gate-msg").textContent = "";
       show("progress");
       await runBatch();
+      // D2 fix (2026-12-13, real-device evidence): the entry controls were hidden
+      // unconditionally and never restored, so a second run on the same page was
+      // impossible without reloading it. Restore the start control once the run
+      // settles; the click handler bound in init() is still on the same node.
+      $("imgrow").classList.remove("hidden");
+      var again = $("start");
+      again.textContent = S.startBtn;
+      again.classList.remove("hidden");
     };
     var granted = false;
     try { granted = await chrome.permissions.contains({ origins: [ALL_URLS] }); } catch (e) {}

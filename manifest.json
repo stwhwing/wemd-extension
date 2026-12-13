@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "__MSG_appName__",
   "short_name": "__MSG_appShortName__",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "__MSG_appDesc__",
   "permissions": [
     "contextMenus",
@@ -32,14 +32,17 @@
     }
   },
   "minimum_chrome_version": "102",
-  "optional_host_permissions": ["<all_urls>"],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "wemd@zyx.pink",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
-          "none"
+          "authenticationInfo",
+          "personallyIdentifyingInfo"
         ],
         "optional": []
       }

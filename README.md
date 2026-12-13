@@ -8,7 +8,7 @@
 
 > Turn any web page — including WeChat Official Account articles — into clean, LLM-ready Markdown, 100% inside your browser, with the token savings **quantified** before you paste.
 
-**Version 0.4.7** · MV3 · No account · No telemetry
+**Version 0.4.8** · MV3 · No account · No telemetry · One HTTPS call, only on Pro activation
 
 | Browser | Status | Install |
 |---|---|---|
@@ -56,7 +56,7 @@ Most "save as Markdown" tools fetch the page from a server — which fails on lo
 
 ## Privacy / 隐私
 
-**The extension makes zero network requests.** No account, no telemetry, no analytics, no cloud. Conversion happens in your browser and dies with the popup unless you save it. The only network call is Pro license activation, which sends just your license key and email — never any page content.
+**Page content never leaves your browser** and conversion makes zero network requests. No account, no telemetry, no analytics, no cloud; conversion dies with the popup unless you save it. One HTTPS call exists, only when you activate a Pro license: it sends the license key, the purchase email and a locally derived device ID (`license_key`, `email`, `device_id`) to the license server — never page content, never URLs, never browsing history.
 
 Full policy: [PRIVACY.md](PRIVACY.md) · [Privacy Policy (web)](https://wemd.zyx.pink/privacy.html)
 

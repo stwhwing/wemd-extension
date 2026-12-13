@@ -34,6 +34,15 @@
     // drop invisible placeholders / programmatic nodes that pollute markdown
     var junk = root.querySelectorAll("script,style,noscript,svg,mp-common-profiecard,mp-style-type");
     Array.prototype.forEach.call(junk, function (n) { n.remove(); });
+    // D8 (2026-12-13, full-048 retest): the SVG junks above are <svg> nodes, but
+    // WeChat also injects 1x1 tracking pixels as <img src="data:image/svg+xml,…">.
+    // Those are <img>, so they survived and landed in the markdown as
+    // "![图片](<data:image/svg+xml,…>)" — three of them in one article. They
+    // carry no content and no URL a reader can use, so drop them here.
+    var pixels = root.querySelectorAll(
+      'img[src^="data:image/svg"], img[src^="data:image/gif"], img[width="1"], img[height="1"]'
+    );
+    Array.prototype.forEach.call(pixels, function (n) { n.remove(); });
   }
 
   function weChatExtract() {
@@ -91,6 +100,69 @@
 
   function isZhihu() {
     return ZHIHU_HOST.test(location.hostname || "");
+  }
+
+  // Strip Zhihu tracking wrappers: zhida entity links (500+ char JWT URLs that
+  // bloat Markdown and waste AI tokens), link.zhihu.com outbound redirects, and
+  // union-click.jd.com affiliate cards. Shared by zhihuExtract() (full page) AND
+  // the selection-only path so both outputs stay consistent — previously only the
+  // full-page path cleaned these, leaving zhida links in selection conversions.
+  function cleanZhihuLinks(root) {
+    if (!root || !root.querySelectorAll) return;
+    Array.prototype.forEach.call(root.querySelectorAll('a[href^="https://zhida.zhihu.com"]'), function (a) {
+      var txt = document.createTextNode((a.textContent || "").replace(/[\u200b\u200c\u200d\ufeff]/g, ""));
+      if (a.parentNode) a.parentNode.replaceChild(txt, a);
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('a[href^="https://link.zhihu.com/"]'), function (a) {
+      var m = /[?&]target=([^&]+)/.exec(a.getAttribute("href") || "");
+      if (m) { try { a.setAttribute("href", decodeURIComponent(m[1])); } catch (e) { /* keep original */ } }
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('a[href*="union-click.jd.com"]'), function (a) {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    });
+  }
+
+  // v0.4.8 round-1 defect: the discovery feed is LONG but semantically a
+  // navigation shell, so SHELL_MIN_CHARS(80) and feedLike(md<200) never fire
+  // and Readability emits a jumble of unrelated recommendation cards.
+  // Only the feed entry points on www.zhihu.com are blocked; article pages,
+  // answer pages, column homes and selection-only conversion remain open.
+  function isZhihuFeed() {
+    if (!ZHIHU_HOST.test(location.hostname || "")) return false;
+    var host = location.hostname || "";
+    var raw = location.pathname || "/";
+    var p = (location.pathname || "/").replace(/\/+$/, "") || "/";
+    // BUG-7 (Edge real-device 2026-11-14): /column/column-square is a ranking
+    // aggregator, NOT a column home. It slipped past the feed check, the
+    // column-home extractor produced no items, and generic Readability emitted
+    // 13,706 chars of ranking cards / hot searches / ads while still reporting
+    // a 92% "saving". Block the known aggregator slugs only — concrete column
+    // homes (/column/c_*, /column/wangxinxi, …) must stay convertible.
+    // Add future aggregator slugs here when a real device finds them.
+    if (/^\/column\/(column-square|square)$/i.test(p)) return true;
+    // R6 (2026-12-08, Edge + Firefox real device). The guard above only knew
+    // feed entry points, so two further non-article shapes were reported as
+    // SUCCESSFUL conversions with a 99–100% "saving":
+    //   /signin?next=%2F  -> 61 tok of "打开知乎App" — the mandatory hop for
+    //                        every logged-out visitor, i.e. the first-run path
+    //   /p/ (empty slug)  -> 151 tok of nav links on Zhihu's 404 page
+    // Both defeat SHELL_MIN_CHARS(80): their chrome text is longer than 80
+    // chars, and Readability happily returns it. They also defeat feedLike
+    // (md >= 200 chars and rawHtml < 500k — neither condition holds).
+    // Reject the SHAPE, never the CONTENT: a Zhihu article always carries a
+    // numeric id in its path, so the shapes below cannot hit a real article —
+    // including articles that *discuss* logins. Anything not listed keeps
+    // today's behaviour: this is a blacklist, not a re-shaped whitelist.
+    // (Function name kept as isZhihuFeed because criteria extract its body.)
+    if (/^zhuanlan\./i.test(host)) {
+      if (/^\/p\/\d+/.test(raw)) return false;             // the ONLY article form
+      if (/^\/column\/[\w-]+\/?$/.test(raw)) return false; // legacy column home
+      return true;                                         // /p/, /p/<non-digits>, /, anything else
+    }
+    if (/^\/(?:signin|signup|login|logout|resetpass)(?:\/|$)/i.test(p)) return true;
+    if (/^\/(?:account|settings?|term|privacy)(?:\/|$)/i.test(p)) return true;
+    if (/^\/p(?:\/|$)/.test(p) && !/^\/p\/\d+/.test(raw)) return true; // www: empty / non-numeric id
+    return p === "/" || /^\/(hot|explore|feed|follow|discover|question-waiting)/i.test(p);
   }
 
   // Column home page -> markdown TOC: column name + intro + linked article list.
@@ -180,24 +252,9 @@
     var clone = body.cloneNode(true);
     fixWeChatImages(clone); // recovers data-src / data-original / data-actualsrc
 
-    // Zhihu wraps entity keywords in "zhida" search-tracking links (500+ char
-    // URL each — pure tracking value that bloats the Markdown and wastes AI
-    // tokens) and wraps outbound links in link.zhihu.com redirects. Clean both
-    // before Turndown. (Real-device retest 2026-10-26, items #5/#6/#8.)
-    Array.prototype.forEach.call(clone.querySelectorAll('a[href^="https://zhida.zhihu.com"]'), function (a) {
-      var txt = document.createTextNode(a.textContent || "");
-      if (a.parentNode) a.parentNode.replaceChild(txt, a);
-    });
-    Array.prototype.forEach.call(clone.querySelectorAll('a[href^="https://link.zhihu.com/"]'), function (a) {
-      var m = /[?&]target=([^&]+)/.exec(a.getAttribute("href") || "");
-      if (m) { try { a.setAttribute("href", decodeURIComponent(m[1])); } catch (e) { /* keep original */ } }
-    });
-    // Zhihu wraps marketplace/ad cards (image + title + price + 去购买) in a
-    // single affiliate anchor to union-click.jd.com — pure promo noise, drop.
-    // (User-approved 2026-10-26, option C.)
-    Array.prototype.forEach.call(clone.querySelectorAll('a[href*="union-click.jd.com"]'), function (a) {
-      if (a.parentNode) a.parentNode.removeChild(a);
-    });
+    // Strip Zhihu tracking wrappers (zhida / link.zhihu / union-click) before
+    // Turndown — shared with the selection-only path via cleanZhihuLinks().
+    cleanZhihuLinks(clone);
 
     // Zhihu injects zero-width chars into text (e.g. trailing U+200B in names).
     function zclean(s) { return String(s || "").replace(/[\u200b\u200c\u200d\ufeff]/g, "").trim(); }
@@ -255,31 +312,56 @@
   // --- Code block language preservation ----------------------------------
   // Turndown's default fenced rule drops the language tag. Tech readers paste
   // into LLMs where language hints matter (and Mermaid diagrams need the tag).
+  // BUG-5 fix (2026-11-08): Sphinx/pygments pages emit bare <pre><span>…</span></pre>
+  // with NO <code> child (42/42 pre on docs.python.org 3.15). The old filter
+  // (`PRE && pre.querySelector("code")`) and Turndown's built-in `PRE > CODE`
+  // rule both missed them, so pre content degraded into per-line escaped plain
+  // text. Now any non-empty <pre> is fenced; language is also harvested from
+  // ancestor classes (Sphinx puts highlight-python3 on a wrapper div).
+  function ancestorClassChain(node, maxDepth) {
+    var parts = [];
+    var el = node;
+    for (var d = 0; el && d < maxDepth; d++) {
+      el = el.parentNode;
+      if (!el || el.nodeType !== 1 || !el.getAttribute) break;
+      var cls = el.getAttribute("class");
+      if (cls) parts.push(String(cls));
+    }
+    return parts.join(" ");
+  }
+
   function addCodeBlockRule(td) {
     td.addRule("fencedCodeWithLang", {
       filter: function (node) {
-        return node.nodeName === "PRE" && node.querySelector("code");
+        if (node.nodeName !== "PRE") return false;
+        // Whitespace-only pre would emit an empty fence — leave it to generic rules.
+        return !!(node.textContent && String(node.textContent).trim());
       },
       replacement: function (content, node) {
         var code = node.querySelector("code");
         var lang = "";
         // Priority: our data-wemd-lang (set pre-Readability) > class patterns
-        // > data-lang attrs > mermaid container heuristic.
+        // (code > pre > up to 4 ancestor levels) > data-lang attrs > mermaid.
         var sources = [
           code && code.getAttribute("data-wemd-lang"),
           node.getAttribute && node.getAttribute("data-wemd-lang"),
-          (code && code.getAttribute("class")) + " " + (node.getAttribute("class") || ""),
+          ((code && code.getAttribute("class")) || "") + " " +
+            (node.getAttribute("class") || "") + " " +
+            ancestorClassChain(node, 4),
           (code && code.getAttribute("data-lang")) || node.getAttribute && node.getAttribute("data-lang")
         ];
         for (var i = 0; i < sources.length && !lang; i++) {
           var src = sources[i];
           if (!src) continue;
           var m = String(src).match(/(?:language|lang|highlight)-([a-z0-9+#]+)/i);
-          if (m) lang = m[1].toLowerCase();
+          if (m) {
+            var hit = m[1].toLowerCase();
+            lang = (hit === "default" || hit === "none") ? "" : hit; // Sphinx no-highlight
+          }
           else if (i < 2 && src.length < 20 && /^[a-z0-9+#]+$/.test(src)) lang = src; // data-wemd-lang plain value
           else if (/\bmermaid\b/i.test(src)) lang = "mermaid";
         }
-        var text = (code.textContent || "").replace(/\n$/, "");
+        var text = ((code || node).textContent || "").replace(/\n$/, "");
         var fence = "```";
         while (text.indexOf(fence) !== -1) fence += "`";
         return "\n\n" + fence + lang + "\n" + text + "\n" + fence + "\n\n";
@@ -488,7 +570,12 @@
       var el2 = blocks[j];
       if (!el2.parentNode) continue; // already dropped by pass 1
       var t2 = String(el2.textContent || "").replace(/\s+/g, "");
-      if (t2 && t2.length < 500 && WX_TAIL_STRONG.test(t2)) {
+      // v0.4.8 round-1 defect: only an INDEPENDENT promo heading may start a
+      // cut. A marker buried late inside a real paragraph ("方式二…长按识别")
+      // must not delete the rest of the article. Require the marker within the
+      // first 12 characters of the block; original fuses stay in place.
+      var mIdx = t2.search(WX_TAIL_STRONG);
+      if (t2 && t2.length < 500 && mIdx >= 0 && mIdx <= 12) {
         var total = 0, ok = true;
         for (var k = j; k < blocks.length; k++) {
           if (!blocks[k].parentNode) continue;
@@ -511,6 +598,11 @@
   window.__wemdExtract = function (opts) {
     opts = opts || {};
     try {
+      if (!opts.selectionOnly && isZhihuFeed()) {
+        // R7: `code` lets the popup show a single-language message; `error`
+        // stays for logs and non-popup consumers (background/batch).
+        return { ok: false, code: "shell_page", error: "页面无可提取正文（可能是首页/发现页等导航壳）/ no readable content (app shell page)" };
+      }
       var rawHtml = document.documentElement.outerHTML || "";
       var title = document.title || "";
       var md = "";
@@ -520,11 +612,16 @@
       if (opts.selectionOnly) {
         var sel = window.getSelection();
         if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
-          return { ok: false, error: "未选中内容 / no selection" };
+          return { ok: false, code: "no_selection", error: "未选中内容 / no selection" };
         }
         var container = document.createElement("div");
         container.appendChild(sel.getRangeAt(0).cloneContents());
         fixWeChatImages(container);
+        // Selection made on a Zhihu page must strip zhida/link.zhihu/union-click
+        // tracking just like the full-page path (BUG: selection previously leaked
+        // zhida.zhihu.com links into the Markdown). Gated to Zhihu to avoid
+        // altering non-Zhihu content that legitimately quotes such URLs.
+        if (isZhihu()) cleanZhihuLinks(container);
         var tdSel = makeTurndown();
         md = tdSel.turndown(container.innerHTML);
         title = "selection";
@@ -563,6 +660,14 @@
         // nothing — cloneWithShadow flattens open shadow roots instead.
         var useShadow = needsShadowClone(document);
         var clone = useShadow ? cloneWithShadow(document) : document.cloneNode(true);
+        // v0.4.8 site-adapter pass (CLONED DOM only, never the live page).
+        // Rules are registered by content/adapters/*.js injected via RUNNER_LIBS.
+        // fail-open: a broken adapter must never abort conversion.
+        try {
+          var siteResult = window.__wemdSiteRules.applySiteRules(clone, location.href);
+          if (siteResult.basis && basis === "full page") basis = siteResult.basis;
+          Object.keys(siteResult.meta || {}).forEach(function (k) { meta[k] = siteResult.meta[k]; });
+        } catch (e) { /* adapter unavailable or failed: keep the 0.4.7 path */ }
         // Remove no-JS fallback blocks and CSS-hidden chrome (stylesheets hide
         // elements by class; Readability cannot see that on a detached clone).
         clone.querySelectorAll("noscript") && Array.prototype.forEach.call(clone.querySelectorAll("noscript"), function (n) { n.remove(); });
@@ -572,16 +677,20 @@
         // Preserve code language into a data attribute BEFORE Readability:
         // it strips classes (even with keepClasses in some paths) but keeps
         // data-* attributes. The fenced rule reads data-wemd-lang later.
+        // `highlight-default`/`-none` mean "no highlighting" — do not tag them.
         Array.prototype.forEach.call(clone.querySelectorAll("pre code[class], pre[class], code[class]"), function (c) {
           if (c.getAttribute("data-wemd-lang")) return;
           var cls = c.getAttribute("class") || "";
           var m = cls.match(/(?:language|lang|highlight)-([a-z0-9+#]+)/i);
           if (!m && /\bmermaid\b/i.test(cls)) m = [null, "mermaid"];
-          if (m) c.setAttribute("data-wemd-lang", m[1].toLowerCase());
+          if (m) {
+            var v = m[1].toLowerCase();
+            if (v !== "default" && v !== "none") c.setAttribute("data-wemd-lang", v);
+          }
         });
         var parsed = new Readability(clone, { keepClasses: true }).parse();
         if (!parsed || !parsed.content) {
-          return { ok: false, error: "Readability 无法提取正文 / no readable content" };
+          return { ok: false, code: "no_readable", error: "Readability 无法提取正文 / no readable content" };
         }
         var tdGen = makeTurndown();
         md = tdGen.turndown(parsed.content);
@@ -591,7 +700,7 @@
         // "nothing to extract" instead of junk output. (Real-device 2026-10-26:
         // zhuanlan.zhihu.com discovery page -> 11-tok garbage output.)
         if (meaningfulTextLen(parsed.content) < SHELL_MIN_CHARS) {
-          return { ok: false, error: "页面无可提取正文（可能是首页/发现页等导航壳）/ no readable content (app shell page)" };
+          return { ok: false, code: "shell_page", error: "页面无可提取正文（可能是首页/发现页等导航壳）/ no readable content (app shell page)" };
         }
       }
 
@@ -601,7 +710,21 @@
       var pct = rawTok > 0 ? Math.round((saved / rawTok) * 100) : 0;
       // Feed/app-page heuristic: huge page, tiny extraction -> warn the user
       // instead of silently returning a near-empty result.
-      var feedLike = md.length < 200 && rawHtml.length > 500000;
+      // R6 plan C (advisory only, never blocks): a very high shrink ratio plus
+      // a sub-400-char body is the signature of a navigation / login shell —
+      // exactly the case where savedPct peaks while the payload is empty. A
+      // genuinely short article usually keeps savedPct below 95% (its body IS
+      // the text), so the false-positive surface is narrow, and the worst case
+      // is one extra hint line above a result the user asked for.
+      // D5 (2026-12-13, full-048 retest): in selection mode the markdown is
+      // short BY CONSTRUCTION, so both branches below match on almost every
+      // selection (70-char selection on a 1.3 MB WeChat page hit both) and the
+      // popup printed "Feed/app page with no article body" above a perfectly
+      // good selection conversion. The heuristic only makes sense for a
+      // full-page extraction, so gate it off for selection mode.
+      var feedLike = !opts.selectionOnly && (
+        (md.length < 200 && rawHtml.length > 500000) ||
+        (pct >= 95 && md.length < 400));
 
       return {
         ok: true,

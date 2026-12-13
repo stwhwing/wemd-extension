@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WeMD · Page to Markdown (WeChat-ready)</title>
-<meta name="description" content="One-click page-to-Markdown in your browser — fully local, zero network requests, with quantified token savings. WeChat-ready.">
+<meta name="description" content="One-click page-to-Markdown in your browser — 100% local conversion, zero telemetry, with quantified token savings. WeChat-ready.">
 <style>
 :root{--fg:#1f2328;--muted:#57606a;--accent:#0969da;--ok:#1a7f37;--border:#d0d7de;--bg:#ffffff;--card:#f6f8fa}
 @media(prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#8b949e;--border:#30363d;--bg:#0d1117;--card:#161b22}}
@@ -37,7 +37,7 @@ footer a{color:var(--accent)}
   <div class="tag">Convert what <s>Jina</s> the server can't see. 把服务端抓不到的页面，变成 AI 能读的 Markdown。</div>
   <div class="zhh2">网页/公众号文章一键转干净 Markdown —— 本地转换零外发，实时显示 token 节省估算。</div>
   <div>
-    <span class="badge">🔒 Zero network requests</span>
+    <span class="badge">🔒 100% local conversion</span>
     <span class="badge">🇨🇳 WeChat-ready 微信特化</span>
     <span class="badge">📊 Token savings quantified</span>
     <span class="badge">⚡ MV3 · No account</span>
@@ -49,7 +49,17 @@ footer a{color:var(--accent)}
   <a class="cta alt" href="https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi">Install on Chrome · 已上架</a>
   <a class="cta alt" href="https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj">Install on Edge · 已上架</a>
   <a class="cta alt" href="https://github.com/stwhwing/wemd-extension">Source on GitHub</a>
-  <p class="note">三端已全部上架 · Now live on Firefox, Chrome &amp; Edge — all v0.4.7.</p>
+  <p class="note">三端已全部上架 · Now live on Firefox, Chrome &amp; Edge — v0.4.7. <b>v0.4.8 已就绪，商店更新待提交 · v0.4.8 ready, store update pending.</b></p>
+
+  <div id="recently-updated" style="margin:12px 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:14px">
+    <b>Recently updated · 持续更新</b> — <b>0.4.8</b> (2026-12-13)：浏览器升级不再吃掉 Pro 设备位（同一浏览器只占一个位）、
+    选区转换不再误报"此页无正文"、Firefox 右键菜单修复、批量导出三端真落盘、微信 1×1 SVG 追踪像素清除、切语言不再残留旧错误提示；
+    另含站点适配框架（微信 / 知乎 / 掘金）。<br>
+    <b>0.4.8</b> (2026-12-13, EN)：Pro device identity is version-invariant (one browser = one device slot),
+    selection conversion no longer prints a false "no article body" warning, Firefox context menus work,
+    batch export really writes files, WeChat SVG tracking pixels are stripped, and UI language switching
+    no longer leaves stale errors. Plus the site-adapter work (WeChat / Zhihu / Juejin).
+  </div>
 
   <h2 id="notify">版本更新通知 · Get notified</h2>
   <p>新版本与 Pro 进展第一时间知道：Two ways to hear about updates first:</p>
@@ -77,7 +87,7 @@ footer a{color:var(--accent)}
     <div class="card"><h3>📄 Page → Markdown</h3><p>One click converts the page you're on into clean, LLM-ready Markdown — headings, links, code blocks and simple tables preserved.<br><br>一键把当前网页转为干净 Markdown：标题、链接、代码块、表格完整保留。</p></div>
     <div class="card"><h3>🇨🇳 WeChat-ready</h3><p>Deep extraction for WeChat official-account articles: real title, account name, publish time and the #js_content body — with lazy-loaded <code>data-src</code> images repaired.<br><br>微信公众号文章深度抽取：标题/公众号/时间/正文 + 懒加载图片修复。通用转 MD 工具对微信效果差，WeMD 专化处理。</p></div>
     <div class="card"><h3>📊 Token savings, quantified</h3><p>See exactly how many tokens the conversion saves before you paste into an AI chat — measured with the chars/4 heuristic and labeled as such. Real measurement: a WeChat page ≈ <b>1.1M → 905 tokens</b>.<br><br>粘贴给 AI 前，先看到"这次转换省了多少 token"。实测：某微信页 ≈ 111 万 → 905 tokens。</p></div>
-    <div class="card"><h3>🔒 Fully local</h3><p>Zero network requests from the extension. No account, no telemetry, no cloud. Conversion happens in your browser and dies with the popup unless you save it.<br><br>扩展自身零网络请求：无账号、无遥测、无云端。转换在浏览器内完成，弹窗关闭即消失，除非您主动保存。</p></div>
+    <div class="card"><h3>🔒 Fully local</h3><p>Page content never leaves your browser, and conversion makes zero network requests. One HTTPS call exists, and only when you activate a Pro license — license key + purchase email + a locally derived device ID, never page content. Conversion dies with the popup unless you save it.<br><br>网页内容永不离开浏览器，转换本身零网络请求。唯一的 HTTPS 调用只发生在你主动激活 Pro 时：许可密钥 + 购买邮箱 + 本地派生的设备标识，绝不含网页内容。转换结果随弹窗关闭而消失，除非你主动保存。</p></div>
   </div>
 
   <h2>Pricing · 定价</h2>

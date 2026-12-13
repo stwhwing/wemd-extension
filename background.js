@@ -5,19 +5,47 @@
 const MENU_PAGE = "wemd-download-page";
 const MENU_SELECTION = "wemd-download-selection";
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.removeAll(() => {
+function createWeMDMenus() {
+  // Duplicate-id errors are expected when the menus already exist (Firefox
+  // re-runs the background on every temporary-add-on load, Chrome on every
+  // service-worker boot). Swallow them instead of throwing.
+  var ignore = function () { void chrome.runtime.lastError; };
+  try {
     chrome.contextMenus.create({
       id: MENU_PAGE,
       title: "WeMD：下载整页为 Markdown / Download page as Markdown",
       contexts: ["page"],
-    });
+    }, ignore);
+  } catch (e) { /* menus API unavailable — nothing to register */ }
+  try {
     chrome.contextMenus.create({
       id: MENU_SELECTION,
       title: "WeMD：下载选中内容为 Markdown / Download selection as Markdown",
       contexts: ["selection"],
-    });
-  });
+    }, ignore);
+  } catch (e) { /* menus API unavailable — nothing to register */ }
+}
+
+// D6 (2026-12-13, full-048 retest): Firefox showed NEITHER menu item. Native
+// context-menu screenshots on mp.weixin.qq.com and example.com list 另存页面为 /
+// 全选 / 截图 / 检查 …, no WeMD entry. Two Firefox-specific traps caused it:
+//   1. runtime.onInstalled does not fire for about:debugging temporary add-ons,
+//      so wiring menu creation ONLY to onInstalled leaves such a build with no
+//      menus at all;
+//   2. the creates used to live INSIDE the chrome.contextMenus.removeAll(callback)
+//      shim, and that callback is not guaranteed to run on Firefox — a missed
+//      callback silently skipped both creates.
+// Fix: create on every background boot (idempotent via the swallowed
+// duplicate-id error) and keep a guarded refresh on install/update.
+createWeMDMenus();
+chrome.runtime.onInstalled.addListener(function () {
+  try {
+    chrome.contextMenus.removeAll(function () { createWeMDMenus(); });
+  } catch (e) {
+    createWeMDMenus();
+  }
+  // Belt-and-braces: if the removeAll callback never fires, create anyway.
+  setTimeout(createWeMDMenus, 500);
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -69,6 +97,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 const RUNNER_LIBS = [
   "/content/libs/readability.js",
   "/content/libs/turndown.js",
+  "/content/adapters/registry.js",
+  "/content/adapters/wechat.js",
+  "/content/adapters/zhihu.js",
+  "/content/adapters/juejin.js",
   "/content/extractor.js",
 ];
 
@@ -146,7 +178,28 @@ function injectAndExtract(tabId, selectionOnly) {
           finish(null, "runner started but did not finish (script hang?)");
           return;
         }
-        finish(null, "runner never ran (injection had no effect)");
+        // D3 fix (2026-12-13): "runner never ran" used to be reported even when the
+        // page itself never loaded (offline / unreachable host, e.g. chatgpt.com on a
+        // blocked network). Probe the tab so the popup can say which one happened.
+        chrome.tabs.get(tabId, (tab) => {
+          if (chrome.runtime.lastError || !tab) {
+            finish(null, "page not reachable (tab closed or crashed)");
+            return;
+          }
+          if (tab.status && tab.status !== "complete") {
+            finish(null, "page not fully loaded (status: " + tab.status + ")");
+            return;
+          }
+          if (!/^https?:/i.test(tab.url || "")) {
+            finish(null, "page is not a normal web page (browser-internal)");
+            return;
+          }
+          if (tab.frozen) {
+            finish(null, "page is frozen by the browser (background tab discarded)");
+            return;
+          }
+          finish(null, "runner never ran (injection had no effect)");
+        });
       });
     }, 10000);
     poll = setInterval(() => {
@@ -186,16 +239,28 @@ function injectAndExtract(tabId, selectionOnly) {
 
 function downloadMarkdown(res) {
   const safe = (res.title || "page").replace(/[\\/:*?"<>|\r\n]+/g, "_").slice(0, 80);
-  const blob = new Blob([res.md], { type: "text/markdown;charset=utf-8" });
-  const reader = new FileReader();
-  reader.onload = () => {
-    chrome.downloads.download({
-      url: reader.result,
-      filename: safe + ".md",
-      saveAs: false,
-    });
+  const onFail = (e) => {
+    const msg = String((e && e.message) || e || "unknown error").slice(0, 160);
+    console.warn("[WeMD bg] download rejected:", msg);
+    flashBadge("!", "download failed — " + msg);
   };
-  reader.readAsDataURL(blob);
+  const start = (url) => {
+    try {
+      const p = chrome.downloads.download({ url: url, filename: safe + ".md", saveAs: false });
+      if (p && typeof p.then === "function") p.catch(onFail);
+    } catch (e) { onFail(e); }
+  };
+  // R8 (2026-12-10): Firefox rejects chrome.downloads.download({url:"data:…"})
+  // — "Access denied for URL data:text/markdown…" — while Chromium accepts it.
+  // Chromium's MV3 service worker has no URL.createObjectURL (and no
+  // FileReader), so the object URL is used only on engines that provide it.
+  if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+    const url = URL.createObjectURL(new Blob([res.md], { type: "text/markdown;charset=utf-8" }));
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 120000);
+    start(url);
+  } else {
+    start("data:text/markdown;charset=utf-8," + encodeURIComponent(res.md));
+  }
 }
 
 function flashBadge(text, tooltip) {
