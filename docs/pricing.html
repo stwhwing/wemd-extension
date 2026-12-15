@@ -29,6 +29,7 @@ a{color:var(--accent)}
 <div class="wrap">
   <h1>WeMD Pricing</h1>
   <div class="sub">Free forever for core conversion · Pro for power users · 所有价格 USD · 14 天无理由退款</div>
+  <p class="note"><a href="index.html">← 返回首页 · Home</a> · 还没装扩展？<a href="index.html">先装免费版</a>，单页转换永久免费。</p>
 
   <table>
     <tr><th></th><th>Free / 免费版</th><th>WeMD Pro (Monthly)</th><th>WeMD Pro (Annual)<span class="popular">最受欢迎 Most popular</span></th><th>WeMD Pro (Lifetime)</th></tr>
@@ -44,18 +45,42 @@ a{color:var(--accent)}
     <tr><td><b>Price</b></td><td><span class="price">$0</span><br><span class="note">free forever</span></td><td><span class="price">$3.99</span><br><span class="note">per month, cancel anytime</span><br><button class="buybtn alt" onclick="buy('pri_01m4zq89vw8dez9nqz4f9gfr5h')">Subscribe 订阅</button></td><td><span class="price">$29</span><br><span class="note">per year · <span class="save">省 39% vs monthly (save 39%)</span></span><br><button class="buybtn" onclick="buy('pri_01m4prvjgjpf3es4sfp6nhyp3f')">Subscribe 订阅</button></td><td><span class="price">$59</span><br><span class="note">one-time · <span class="save">≈2 年回本 (pays for itself in 2 years)</span></span><br><button class="buybtn" onclick="buy('pri_01m4pse21s8yja3at4vbbp613h')">Buy Lifetime 买断</button></td></tr>
   </table>
 
-  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
   <script>
-    Paddle.Setup({ token: "live_69bf999d4d4dd3225300f08675e", eventCallback: function(e) {
-      if (e.name === "checkout.completed") {
-        // minimal success feedback; full license delivery arrives with Phase 03 webhook
-        document.title = "Thank you! · 感谢购买 — WeMD";
-      }
-    }});
+    // Honest fallback: cdn.paddle.com is not always reachable (mainland networks in
+    // particular). A dead button is worse than a clear manual path, so we reveal an
+    // email checkout option instead of silently doing nothing.
+    function wemdCheckoutFallback() {
+      var el = document.getElementById('checkout-fallback');
+      if (el) el.style.display = 'block';
+    }
+  </script>
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js" onerror="wemdCheckoutFallback()"></script>
+  <script>
+    if (window.Paddle) {
+      try {
+        Paddle.Setup({ token: "live_69bf999d4d4dd3225300f08675e", eventCallback: function(e) {
+          if (e.name === "checkout.completed") {
+            // minimal success feedback; the license email is sent by the webhook on the license host
+            document.title = "Thank you! · 感谢购买 — WeMD";
+          }
+        }});
+      } catch (err) { wemdCheckoutFallback(); }
+    } else {
+      wemdCheckoutFallback();
+    }
     function buy(priceId) {
+      if (!window.Paddle) { wemdCheckoutFallback(); return; }
       Paddle.Checkout.open({ items: [{ priceId: priceId, quantity: 1 }] });
     }
   </script>
+
+  <div id="checkout-fallback" style="display:none;margin:16px 0;padding:14px 16px;border:1px solid #d4a72c;border-radius:8px;background:#fff8e5;color:#1f2328;font-size:14px">
+    <b>结账组件加载失败 · Checkout script could not load.</b><br>
+    当前网络无法访问 Paddle 的 CDN（常见于中国大陆直连）。两个办法：<br>
+    ① 换网络（或开代理）后刷新本页，按钮即可正常使用；<br>
+    ② 直接邮件下单：把要买的方案（Monthly $3.99 / Annual $29 / Lifetime $59）发到 <a href="mailto:wing@zyx.pink?subject=WeMD%20Pro%20order">wing@zyx.pink</a>，我会人工开票并在收到款项后发出许可密钥。<br>
+    <span style="color:#57606a">If the Paddle CDN is unreachable, email <a href="mailto:wing@zyx.pink?subject=WeMD%20Pro%20order">wing@zyx.pink</a> with the plan you want and we will issue the license manually. 14-day money-back applies either way.</span>
+  </div>
 
   <p class="note">Secure checkout is powered by Paddle (Merchant of Record) — cards, PayPal, and local methods supported. 14-day money-back guarantee on all paid plans.<br><br>安全结账由 Paddle（记录 Merchant）提供——支持银行卡、PayPal 及本地支付方式。所有付费计划含 14 天无理由退款。</p>
 

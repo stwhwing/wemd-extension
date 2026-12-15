@@ -12,21 +12,23 @@
 
 | Browser | Status | Install |
 |---|---|---|
-| Firefox | 🟢 **Live** (v0.4.7) | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) |
-| Edge | 🟢 **Live** (v0.4.7) | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) |
-| Chrome | 🟢 **Live** (v0.4.7) | [Chrome Web Store](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) |
+| Firefox | 🟢 **Live** (v0.4.8) | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) |
+| Edge | 🟡 In review (v0.4.8) · live v0.4.7 | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) |
+| Chrome | 🟡 In review (v0.4.8) · live v0.4.7 | [Chrome Web Store](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) |
 
 ## Why / 为什么
 
 Most "save as Markdown" tools fetch the page from a server — which fails on logins, paywalls, SPAs and WeChat's 3 MB JS shells. WeMD converts **in your browser, on the live DOM**, and tells you exactly what it saved:
 
-| Page | Raw tokens | WeMD tokens | Saved |
+| Page (0.4.8 retest) | Raw tokens | WeMD tokens | Saved |
 |---|---|---|---|
-| WeChat Official Account article 公众号文章 | 1,172,581 | 3,766 | **−99.7%** |
-| WeChat article (another sample) 公众号文章 | 1,117,393 | 905 | **−100%** |
-| python.org | 13,245 | 746 | −95% |
+| WeChat Official Account article 公众号文章 | 1,320,081 | 483 | **−99.96%** |
+| Zhihu column 知乎专栏 | 105,084 | 904 | −99.1% |
+| Juejin article 掘金 | 77,544 | 1,297 | −98.3% |
+| Python docs (84 code fences kept) | 20,262 | 4,634 | −77.1% |
+| MDN page (incl. Shadow DOM) | 24,143 | 8,407 | −65.2% |
 
-*(chars/4 heuristic, shown honestly in the UI as an estimate.)*
+*Measured on Chrome 158 / Edge 147 / Firefox 162 — all three agree on every row. (chars/4 heuristic, shown honestly in the UI as an estimate.)*
 
 ## What it does / 功能
 
@@ -51,8 +53,8 @@ Most "save as Markdown" tools fetch the page from a server — which fails on lo
 
 | | |
 |---|---|
-| ![WeChat conversion](docs/screenshots/edge-shot-1-wechat.png) | ![Zhihu conversion](docs/screenshots/edge-shot-2-zhihu.png) |
-| ![Batch export](docs/screenshots/edge-shot-3-batch.png) | |
+| ![WeChat conversion](docs/screenshots/wemd-0.4.8-1-token.png) | ![AI panel](docs/screenshots/wemd-0.4.8-2-ai.png) |
+| ![Batch export](docs/screenshots/wemd-0.4.8-3-batch.png) | |
 
 ## Privacy / 隐私
 

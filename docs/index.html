@@ -34,7 +34,7 @@ footer a{color:var(--accent)}
 <body>
 <div class="wrap">
   <h1>WeMD</h1>
-  <div class="tag">Convert what <s>Jina</s> the server can't see. 把服务端抓不到的页面，变成 AI 能读的 Markdown。</div>
+  <div class="tag">Convert what a server-side fetcher can't see — logged-in docs, articles you've paid for, SPAs, WeChat's 3&nbsp;MB shell.<br>把服务端抓不到的页面，变成 AI 能读的 Markdown。</div>
   <div class="zhh2">网页/公众号文章一键转干净 Markdown —— 本地转换零外发，实时显示 token 节省估算。</div>
   <div>
     <span class="badge">🔒 100% local conversion</span>
@@ -45,11 +45,12 @@ footer a{color:var(--accent)}
   <div style="margin:10px 0">
     <a href="https://www.producthunt.com/products/wemd?utm_source=badge-featured&amp;utm_medium=badge" target="_blank" rel="noopener"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1302571&amp;theme=light" alt="Featured on Product Hunt" width="250" height="54" style="vertical-align:middle"></a>
   </div>
-  <a class="cta" href="https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/">Install on Firefox · 已上架</a>
-  <a class="cta alt" href="https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi">Install on Chrome · 已上架</a>
-  <a class="cta alt" href="https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj">Install on Edge · 已上架</a>
+  <a class="cta" href="pricing.html">Get Pro · 看 Pro 能做什么 →</a>
+  <a class="cta alt" href="https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/">Install on Firefox</a>
+  <a class="cta alt" href="https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi">Install on Chrome</a>
+  <a class="cta alt" href="https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj">Install on Edge</a>
   <a class="cta alt" href="https://github.com/stwhwing/wemd-extension">Source on GitHub</a>
-  <p class="note">三端已全部上架 · Now live on Firefox, Chrome &amp; Edge — v0.4.7. <b>v0.4.8 已就绪，商店更新待提交 · v0.4.8 ready, store update pending.</b></p>
+  <p class="note"><b>Firefox 已上线 0.4.8</b>（2026-12-14 审核通过）· <b>Chrome / Edge 0.4.8 审核中</b>，线上仍为 0.4.7。<br>Pro：批量合并导出、图片打包、front-matter 模板 — <b>$3.99/月 · $29/年 · $59 买断（含 14 天退款）</b>。免费版永久免费：单页 / 选区转换、token 面板、8 个 AI 一键发送。</p>
 
   <div id="recently-updated" style="margin:12px 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:14px">
     <b>Recently updated · 持续更新</b> — <b>0.4.8</b> (2026-12-13)：浏览器升级不再吃掉 Pro 设备位（同一浏览器只占一个位）、
@@ -61,10 +62,13 @@ footer a{color:var(--accent)}
     no longer leaves stale errors. Plus the site-adapter work (WeChat / Zhihu / Juejin).
   </div>
 
-  <h2 id="notify">版本更新通知 · Get notified</h2>
-  <p>新版本与 Pro 进展第一时间知道：Two ways to hear about updates first:</p>
-  <a class="cta alt" href="https://github.com/stwhwing/wemd-extension">★ Watch Releases on GitHub</a>
-  <a class="cta alt" href="mailto:wing@zyx.pink?subject=WeMD%20updates">✉ 邮件通知我 · Email me</a>
+  <h2 id="start">三步上手 · 30 seconds</h2>
+  <ol>
+    <li><b>装上，打开任意文章页</b> —— 公众号、知乎、掘金、技术文档都行。<br><span class="note">Install, then open any article page.</span></li>
+    <li><b>点一下工具栏图标</b> —— 面板立刻显示「原文 ≈ 多少 token → Markdown ≈ 多少 token」。<br><span class="note">Click the toolbar icon and the token math appears before you paste anything.</span></li>
+    <li><b>Copy，或 Download .md</b> —— 粘进 Obsidian / Notion，或直接发给常用的 AI。<br><span class="note">Copy, or download the .md and drop it into your knowledge base.</span></li>
+  </ol>
+  <p class="note">更新通知 · Get notified：<a href="https://github.com/stwhwing/wemd-extension/releases">Watch Releases on GitHub</a> · 有问题直接发邮件 <a href="mailto:wing@zyx.pink">wing@zyx.pink</a></p>
 
   <h2>Why local beats server-side / 为什么本地转换赢服务端</h2>
   <table>
@@ -75,12 +79,13 @@ footer a{color:var(--accent)}
     <tr><td>Personalized / internal pages 个性化/内页</td><td>❌ generic version</td><td>✅ exactly what you see</td></tr>
     <tr><td>WeChat articles (3MB shell) 微信公众号</td><td>❌ chrome buries the body</td><td>✅ deep extraction, <b>-100% tokens measured</b></td></tr>
   </table>
-  <p class="note"><b>Measured on real pages / 真实页面实测</b>：python.org <b>13,245 → 746 tokens (-95%)</b> · WeChat articles 微信文章 <b>1,172,581 → 3,766 (-99.7%)</b> and <b>1,117,393 → 905 (-100%)</b>. Token counting (chars/4 heuristic) is shown before you paste — <b>free, always</b>.</p>
+  <p class="note"><b>Measured on real pages, 0.4.8 retest / 0.4.8 真机复测</b>：微信公众号长文 <b>1,320,081 → 483 tokens</b> · 知乎专栏 <b>105,084 → 904</b> · 掘金文章 <b>77,544 → 1,297</b> · Python 官方文档 <b>20,262 → 4,634</b>（保留 84 个代码围栏）· MDN <b>24,143 → 8,407</b>。三端（Chrome 158 / Edge 147 / Firefox 162）各跑一遍，42 格实测一致。Token counting uses the <b>chars/4 heuristic</b> — shown as ≈ before you paste, <b>free, always</b>.<br>token 用 chars/4 启发式估算并在面板上标注约等号，用来判断量级，不是精算账单。</p>
 
   <h2>See it in action · 实拍</h2>
-  <p><img src="screenshots/edge-shot-1-wechat.png" alt="WeChat article converted — 99.7% tokens saved" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
-  <p><img src="screenshots/edge-shot-2-zhihu.png" alt="Zhihu answer converted — 99% tokens saved" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
-  <p><img src="screenshots/edge-shot-3-batch.png" alt="Pro batch conversion — merge all tabs and export" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p><img src="screenshots/wemd-0.4.8-1-token.png" alt="A WeChat article: 1,320,081 chars of HTML in, 483 tokens of Markdown out" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p><img src="screenshots/wemd-0.4.8-2-ai.png" alt="Token savings, copy / download, batch button and eight AI assistants in one panel" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p><img src="screenshots/wemd-0.4.8-3-batch.png" alt="Pro batch conversion — merge tabs into one Markdown file" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p class="note">0.4.8 实拍 · Chrome 158 / 1280×800。上面三张的界面就是当前版本，不是示意图。</p>
 
   <h2>What it does · 它做什么</h2>
   <div class="grid">
@@ -102,12 +107,13 @@ footer a{color:var(--accent)}
     <tr><td>Image bundle download 图片打包下载</td><td>—</td><td>✅</td></tr>
     <tr><td>WeChat promo-tail trimming 推广尾清理</td><td>✅</td><td>✅</td></tr>
     <tr><td>Shadow-DOM aware extraction 网页组件内容提取</td><td>✅</td><td>✅</td></tr>
-    <tr><td><b>Price</b></td><td><span class="price">$0</span></td><td><span class="price">$3.99</span><span style="font-size:14px;font-weight:400">/mo</span> · <span class="price">$29</span><span style="font-size:14px;font-weight:400">/yr</span> · <span class="price">$59</span><span style="font-size:14px;font-weight:400"> lifetime 买断</span></td></tr>
+    <tr><td><b>Price</b></td><td><span class="price">$0</span><br><a class="cta alt" href="https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/" style="padding:6px 14px;font-size:14px;margin-top:8px">免费安装 · Install</a></td><td><span class="price">$3.99</span><span style="font-size:14px;font-weight:400">/mo</span><br><span class="price">$29</span><span style="font-size:14px;font-weight:400">/yr</span><br><span class="price">$59</span><span style="font-size:14px;font-weight:400"> lifetime 买断</span><br><a class="cta" href="pricing.html" style="padding:6px 16px;font-size:14px;margin-top:8px">购买 Pro · Buy →</a></td></tr>
   </table>
-  <p class="note">Pro is coming after the free launch period — early users keep lifetime access pricing. Pro 将在免费发布期结束后推出，早期用户锁定买断价。</p>
+  <p class="note"><b>三个方案的价格、对比与结账都在定价页</b>（Paddle 结账，支持银行卡 / PayPal，14 天无理由退款）· <a href="pricing.html">Pricing · 定价与购买 →</a><br>Free stays free forever: single page &amp; selection conversion, token panel, and Send-to-AI are never gated. 免费版永久免费，不设时间限制。</p>
 
   <h2>Privacy · 隐私</h2>
-  <p><b>WeMD does not collect, transmit, store, or share any of your data. Anywhere. By anyone.</b> The only permissions are <code>activeTab</code>/<code>scripting</code> (convert the page you act on), <code>contextMenus</code>, <code>clipboardWrite</code> and <code>downloads</code> — used only when you click.<br><br><b>WeMD 不收集、不传输、不存储、不共享您的任何数据。</b>权限仅用于您主动触发的转换、复制与下载。</p>
+  <p><b>Page content never leaves your browser.</b> Conversion runs entirely locally — no server, no telemetry, no analytics, no account. <b>Exactly one HTTPS call exists, and only when you activate a Pro license</b>: license key, purchase email, and a locally derived device ID (browser name + platform, version digits stripped). Your page content is never part of it.<br><br><b>网页内容永不离开浏览器。</b>转换全程本地完成，无服务器、无遥测、无统计、无需账号。<b>唯一的 HTTPS 请求只发生在你主动激活 Pro 时</b>：许可密钥、购买邮箱、本地派生的设备标识（浏览器名 + 平台，已剥掉版本号）。网页内容绝不在其中。</p>
+  <p>Permissions: <code>activeTab</code> / <code>scripting</code> (convert the page you act on), <code>contextMenus</code>, <code>clipboardWrite</code>, <code>downloads</code>, <code>storage</code>. No <code>host_permissions</code> — site access is optional and granted at runtime.<br>权限共 6 项，无 <code>host_permissions</code>；站点访问为运行期可选授权。激活数据保留与删除方式见完整政策。</p>
   <p>Full policy: <a href="privacy.html">Privacy Policy / 隐私政策</a> · Terms: <a href="terms.html">Terms of Service / 服务条款</a></p>
 
   <h2>Also from this author · 作者其他项目</h2>
@@ -117,8 +123,29 @@ footer a{color:var(--accent)}
   <p>Questions, support or refunds: <b>wing@zyx.pink</b> · <a href="https://github.com/stwhwing/wemd-extension/issues">GitHub Issues</a></p>
 
   <footer>
-    © 2026 stwhwing · <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund.html">Refund Policy</a> · Contact: wing@zyx.pink · <a href="https://github.com/stwhwing/wemd-extension/issues">Issues / Feedback 反馈</a>
+    © 2026 stwhwing · <a href="pricing.html">Pricing / 定价</a> · <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund.html">Refund Policy</a> · Contact: wing@zyx.pink · <a href="https://github.com/stwhwing/wemd-extension/issues">Issues / Feedback 反馈</a>
   </footer>
 </div>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WeMD",
+  "alternateName": "WeMD · Page to Markdown",
+  "applicationCategory": "BrowserApplication",
+  "operatingSystem": "Chrome, Microsoft Edge, Firefox",
+  "url": "https://wemd.zyx.pink/",
+  "downloadUrl": "https://github.com/stwhwing/wemd-extension/releases",
+  "softwareVersion": "0.4.8",
+  "description": "Convert any web page — including WeChat official-account articles — into clean Markdown entirely in your browser. Shows estimated token savings before you paste into an AI. No server, no account, no telemetry.",
+  "author": { "@type": "Person", "name": "stwhwing", "url": "https://github.com/stwhwing" },
+  "offers": [
+    { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Pro Monthly", "price": "3.99", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Pro Annual", "price": "29", "priceCurrency": "USD" },
+    { "@type": "Offer", "name": "Pro Lifetime", "price": "59", "priceCurrency": "USD" }
+  ]
+}
+</script>
 </body>
 </html>

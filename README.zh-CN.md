@@ -12,21 +12,23 @@
 
 | 浏览器 | 状态 | 安装 |
 |---|---|---|
-| Firefox | 🟢 已上架 | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) |
-| Edge | 🟢 已上架（v0.4.7） | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) |
-| Chrome | 🟢 已上架（v0.4.7） | [Chrome 应用商店](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) |
+| Firefox | 🟢 **已上线 0.4.8** | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) |
+| Edge | 🟡 审核中（0.4.8）· 线上为 0.4.7 | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) |
+| Chrome | 🟡 审核中（0.4.8）· 线上为 0.4.7 | [Chrome 应用商店](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) |
 
 ## 为什么做它 / Why
 
 大多数"存为 Markdown"工具在**服务端**抓取页面——登录后的文档、付费墙、SPA 空壳、微信公众号的 3 MB JS 壳统统失败。WeMD 在**你的浏览器里、渲染后的真实 DOM 上**转换，并告诉你省了多少：
 
-| 页面 | 原始 token | WeMD | 节省 |
+| 页面（0.4.8 复测） | 原始 token | WeMD | 节省 |
 |---|---|---|---|
-| 微信公众号文章 | 1,172,581 | 3,766 | **−99.7%** |
-| 微信公众号文章（另一样本） | 1,117,393 | 905 | **−100%** |
-| python.org | 13,245 | 746 | −95% |
+| 微信公众号长文 | 1,320,081 | 483 | **−99.96%** |
+| 知乎专栏 | 105,084 | 904 | −99.1% |
+| 掘金文章 | 77,544 | 1,297 | −98.3% |
+| Python 官方文档（保留 84 个代码围栏） | 20,262 | 4,634 | −77.1% |
+| MDN 页面（含 Shadow DOM 内容） | 24,143 | 8,407 | −65.2% |
 
-*（chars/4 启发式估算，UI 中如实标注。）*
+*三端（Chrome 158 / Edge 147 / Firefox 162）实测一致。chars/4 启发式估算，UI 中如实标注。*
 
 ## 功能
 
