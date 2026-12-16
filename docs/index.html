@@ -50,7 +50,7 @@ footer a{color:var(--accent)}
   <a class="cta alt" href="https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi">Install on Chrome</a>
   <a class="cta alt" href="https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj">Install on Edge</a>
   <a class="cta alt" href="https://github.com/stwhwing/wemd-extension">Source on GitHub</a>
-  <p class="note"><b>Firefox 已上线 0.4.8</b>（2026-12-14 审核通过）· <b>Chrome / Edge 0.4.8 审核中</b>，线上仍为 0.4.7。<br>Pro：批量合并导出、图片打包、front-matter 模板 — <b>$3.99/月 · $29/年 · $59 买断（含 14 天退款）</b>。免费版永久免费：单页 / 选区转换、token 面板、8 个 AI 一键发送。</p>
+  <p class="note"><b>Firefox / Chrome / Edge 三端均已上线 0.4.8</b>。<br>Pro：批量合并导出、图片打包、front-matter 模板 — <b>$3.99/月 · $29/年 · $59 买断（含 14 天退款）</b>。免费版永久免费：单页 / 选区转换、token 面板、8 个 AI 一键发送。</p>
 
   <div id="recently-updated" style="margin:12px 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:14px">
     <b>Recently updated · 持续更新</b> — <b>0.4.8</b> (2026-12-13)：浏览器升级不再吃掉 Pro 设备位（同一浏览器只占一个位）、
@@ -72,13 +72,14 @@ footer a{color:var(--accent)}
 
   <h2>Why local beats server-side / 为什么本地转换赢服务端</h2>
   <table>
-    <tr><th>Page type / 页面类型</th><th>Jina Reader &amp; server-side fetchers</th><th>WeMD (runs in your browser)</th></tr>
-    <tr><td>Logged-in dashboards &amp; docs 登录后文档</td><td>❌ no session, returns stub</td><td>✅ uses your live session</td></tr>
-    <tr><td>Paywalled articles (your subscription) 付费墙文章</td><td>❌ blocked / paywall</td><td>✅ already rendered for you</td></tr>
-    <tr><td>SPAs / infinite scroll 单页应用</td><td>❌ empty JS shell</td><td>✅ live DOM after render</td></tr>
-    <tr><td>Personalized / internal pages 个性化/内页</td><td>❌ generic version</td><td>✅ exactly what you see</td></tr>
-    <tr><td>WeChat articles (3MB shell) 微信公众号</td><td>❌ chrome buries the body</td><td>✅ deep extraction, <b>-100% tokens measured</b></td></tr>
+    <tr><th>Page type / 页面类型</th><th>Server-side fetchers (e.g. Jina Reader)</th><th>WeMD (runs in your browser)</th></tr>
+    <tr><td>Logged-in dashboards &amp; docs 登录后文档</td><td>⚠️ needs exported cookies/session token; interactive login &amp; MFA not supported</td><td>✅ uses your live browser session, zero setup</td></tr>
+    <tr><td>Paywalled articles (your subscription) 付费墙文章</td><td>⚠️ only if your cookies are forwarded; may still be blocked</td><td>✅ already rendered for you</td></tr>
+    <tr><td>SPAs / dynamic pages 单页应用</td><td>⚠️ depends on renderer, waits and anti-bot rules; may return a shell</td><td>✅ live DOM after render</td></tr>
+    <tr><td>Personalized / internal pages 个性化/内页</td><td>❌ generic public version unless cookies are forwarded</td><td>✅ exactly what you see</td></tr>
+    <tr><td>WeChat articles (3MB shell) 微信公众号</td><td>⚠️ generic extraction; no WeChat-specific cleanup</td><td>✅ site-specific extraction: ≈1.32M → ≈483 tokens (99.96% fewer, chars/4)</td></tr>
   </table>
+  <p class="note">Server-side comparison reflects default usage. Jina Reader supports forwarded cookies (<code>X-Set-Cookie</code>) for non-interactive sessions, but does not perform interactive login or MFA — see its <a href="https://jina.ai/zh-CN/reader/">docs</a>. WeMD uses the live browser session you already have.</p>
   <p class="note"><b>Measured on real pages, 0.4.8 retest / 0.4.8 真机复测</b>：微信公众号长文 <b>1,320,081 → 483 tokens</b> · 知乎专栏 <b>105,084 → 904</b> · 掘金文章 <b>77,544 → 1,297</b> · Python 官方文档 <b>20,262 → 4,634</b>（保留 84 个代码围栏）· MDN <b>24,143 → 8,407</b>。三端（Chrome 158 / Edge 147 / Firefox 162）各跑一遍，42 格实测一致。Token counting uses the <b>chars/4 heuristic</b> — shown as ≈ before you paste, <b>free, always</b>.<br>token 用 chars/4 启发式估算并在面板上标注约等号，用来判断量级，不是精算账单。</p>
 
   <h2>See it in action · 实拍</h2>
@@ -91,7 +92,7 @@ footer a{color:var(--accent)}
   <div class="grid">
     <div class="card"><h3>📄 Page → Markdown</h3><p>One click converts the page you're on into clean, LLM-ready Markdown — headings, links, code blocks and simple tables preserved.<br><br>一键把当前网页转为干净 Markdown：标题、链接、代码块、表格完整保留。</p></div>
     <div class="card"><h3>🇨🇳 WeChat-ready</h3><p>Deep extraction for WeChat official-account articles: real title, account name, publish time and the #js_content body — with lazy-loaded <code>data-src</code> images repaired.<br><br>微信公众号文章深度抽取：标题/公众号/时间/正文 + 懒加载图片修复。通用转 MD 工具对微信效果差，WeMD 专化处理。</p></div>
-    <div class="card"><h3>📊 Token savings, quantified</h3><p>See exactly how many tokens the conversion saves before you paste into an AI chat — measured with the chars/4 heuristic and labeled as such. Real measurement: a WeChat page ≈ <b>1.1M → 905 tokens</b>.<br><br>粘贴给 AI 前，先看到"这次转换省了多少 token"。实测：某微信页 ≈ 111 万 → 905 tokens。</p></div>
+    <div class="card"><h3>📊 Token savings, quantified</h3><p>See approximately how many tokens the conversion saves before you paste into an AI chat — measured with the chars/4 heuristic and labeled as such. Example: a WeChat page ≈ <b>1.1M → ≈905 tokens</b>.<br><br>粘贴给 AI 前，先看到"这次转换大概省了多少 token"。示例：某微信页 ≈ 111 万 → ≈905 tokens（chars/4 估算）。</p></div>
     <div class="card"><h3>🔒 Fully local</h3><p>Page content never leaves your browser, and conversion makes zero network requests. One HTTPS call exists, and only when you activate a Pro license — license key + purchase email + a locally derived device ID, never page content. Conversion dies with the popup unless you save it.<br><br>网页内容永不离开浏览器，转换本身零网络请求。唯一的 HTTPS 调用只发生在你主动激活 Pro 时：许可密钥 + 购买邮箱 + 本地派生的设备标识，绝不含网页内容。转换结果随弹窗关闭而消失，除非你主动保存。</p></div>
   </div>
 
