@@ -20,17 +20,17 @@ code{background:var(--card);border-radius:4px;padding:1px 6px}
 <body>
 <div class="wrap">
   <h1>Privacy Policy</h1>
-  <div class="sub">Last updated: 2026-12-13 · WeMD · Page to Markdown (WeChat-ready)</div>
+  <div class="sub">Last updated: 2026-12-17 · WeMD · Page to Markdown (WeChat-ready)</div>
 
-  <div class="hero">EN: WeMD converts pages locally — your page content never leaves your browser. The only data we receive is what you submit when you activate a Pro license: license key, purchase email, and a locally derived device ID.<br>中文：WeMD 在本地完成转换——网页内容永不离开浏览器。我们唯一收到的数据，是您主动激活 Pro 时提交的许可密钥、购买邮箱与本地派生的设备标识。</div>
+  <div class="hero">EN: WeMD converts pages locally — your page content never leaves your browser. The 0.5.0 offline GPT tokenizer and Pro Context Pack also run locally. The only data we receive is what you submit when you activate a Pro license: license key, purchase email, and a locally derived device ID.<br>中文：WeMD 在本地完成转换——网页内容永不离开浏览器；0.5.0 的离线 GPT tokenizer 与 Pro Context Pack 同样本地运行。我们唯一收到的数据，是您主动激活 Pro 时提交的许可密钥、购买邮箱与本地派生的设备标识。</div>
 
   <h2>1. What WeMD does / WeMD 做什么</h2>
-  <p><b>EN</b> WeMD converts the web page you are viewing into Markdown, entirely inside your browser, on your machine. <b>Page content never leaves your browser</b> — conversion is 100% local. The extension makes no analytics, telemetry, or tracking requests of any kind. The only network call is <b>Pro license activation</b>, which sends your license key, your purchase email and a locally derived device ID to wemd.zyx.pink for verification — never page content, never URLs, never browsing history. See section 5 for the exact fields.</p>
-  <p><b>中文</b> WeMD 将您正在浏览的网页转换为 Markdown，全程在您的浏览器内、您的机器上完成。<b>网页内容永不离开您的浏览器</b>——转换 100% 本地。扩展不发出任何统计、遥测或追踪请求。唯一的网络调用是 <b>Pro 许可证激活</b>：将您的许可密钥、购买邮箱与本地派生的设备标识发送至 wemd.zyx.pink 进行验证——绝不发送网页内容、不发送访问网址、不发送浏览历史。具体字段见第 5 节。</p>
+  <p><b>EN</b> WeMD converts the web page you are viewing into Markdown, entirely inside your browser, on your machine. <b>Page content never leaves your browser</b> — conversion is 100% local. The 0.5.0 additions run locally too: the bundled GPT tokenizer computes token counts on your machine, and the Pro Context Pack reads only the tabs you selected, assembles Markdown and counts tokens locally; no page content, URLs, token counts or pack text are uploaded. The extension makes no analytics, telemetry, or tracking requests of any kind. The only network call is <b>Pro license activation</b>, which sends your license key, your purchase email and a locally derived device ID to wemd.zyx.pink for verification — never page content, never URLs, never browsing history. See section 5 for the exact fields.</p>
+  <p><b>中文</b> WeMD 将您正在浏览的网页转换为 Markdown，全程在您的浏览器内、您的机器上完成。<b>网页内容永不离开您的浏览器</b>——转换 100% 本地。0.5.0 新增能力同样本地运行：随扩展打包的 GPT tokenizer 在本机计算 token；Pro Context Pack 只读取您勾选的标签页，在本地拼装 Markdown 并计数；网页内容、URL、token 计数或 pack 文本都不会上传。扩展不发出任何统计、遥测或追踪请求。唯一的网络调用是 <b>Pro 许可证激活</b>：将您的许可密钥、购买邮箱与本地派生的设备标识发送至 wemd.zyx.pink 进行验证——绝不发送网页内容、不发送访问网址、不发送浏览历史。具体字段见第 5 节。</p>
 
   <h2>2. Data we collect / 我们收集的数据</h2>
-  <p><b>EN</b> Page content: none. No account, no sign-in, no cloud sync, no advertising, no analytics, no tracking of any kind. Converted Markdown exists only in memory while the popup is open, until you copy or download it. The extension persists no page content. The only data that reaches our server is the license activation set described in section 5, and only if you choose to activate a Pro license.</p>
-  <p><b>中文</b> 网页内容：无。无账号、无登录、无云同步、无广告、无统计、无任何跟踪。转换出的 Markdown 仅在弹窗打开期间存在于内存中，直到您复制或下载；扩展不持久化任何网页内容。唯一会到达服务器的数据是第 5 节所述「许可激活数据」，且仅在您主动激活 Pro 时才产生。</p>
+  <p><b>EN</b> Page content: none. No account, no sign-in, no cloud sync, no cloud AI/MCP, no advertising, no analytics, no tracking of any kind. Converted Markdown and generated Context Packs exist only in memory while the popup or batch page is open, until you copy or download them. The extension persists no page content. The only data that reaches our server is the license activation set described in section 5, and only if you choose to activate a Pro license.</p>
+  <p><b>中文</b> 网页内容：无。无账号、无登录、无云同步、无云端 AI/MCP、无广告、无统计、无任何跟踪。转换出的 Markdown 与生成的 Context Pack 仅在弹窗或批量页打开期间存在于内存中，直到您复制或下载；扩展不持久化任何网页内容。唯一会到达服务器的数据是第 5 节所述「许可激活数据」，且仅在您主动激活 Pro 时才产生。</p>
 
   <h2>3. Permissions / 权限说明</h2>
   <p><b>EN</b></p>
@@ -38,17 +38,21 @@ code{background:var(--card);border-radius:4px;padding:1px 6px}
     <li><code>activeTab</code> + <code>scripting</code>: to read and convert the page <b>you explicitly act on</b> (popup click / context menu). The extension cannot read any page you have not interacted with through WeMD.</li>
     <li><code>contextMenus</code>: to provide the right-click "download as Markdown" entries.</li>
     <li><code>clipboardWrite</code> / <code>downloads</code>: to save converted Markdown to your clipboard or disk when you click Copy / Download.</li>
+    <li><code>storage</code>: to remember your language choice, the "selection only" toggle, the chosen tokenizer mode, the editable front-matter template, a locally derived device ID and the Pro entitlement token locally.</li>
+    <li><code>optional_host_permissions: &lt;all_urls&gt;</code>: <b>optional</b>, requested at runtime only when you start a Pro batch or Context Pack conversion of several tabs, and revocable at any time. It is never requested at install time.</li>
   </ul>
   <p><b>中文</b></p>
   <ul>
     <li><code>activeTab</code> + <code>scripting</code>：仅用于读取并转换<b>您通过 WeMD 主动操作</b>的页面（点击弹窗 / 右键菜单）。您未通过 WeMD 操作的页面，扩展无法读取。</li>
     <li><code>contextMenus</code>：提供右键"下载为 Markdown"菜单项。</li>
     <li><code>clipboardWrite</code> / <code>downloads</code>：在您点击复制 / 下载时，把转换结果写入剪贴板或磁盘。</li>
+    <li><code>storage</code>：在本地记住语言选择、"仅转换选中内容"开关、所选 tokenizer 模式、可编辑的 front-matter 模板、本机派生的设备标识以及 Pro 凭证。</li>
+    <li><code>optional_host_permissions: &lt;all_urls&gt;</code>：<b>可选权限</b>，仅当您主动发起「多标签批量转换」或 Context Pack 时才在运行时申请，可随时撤销；安装时不会申请。</li>
   </ul>
 
   <h2>4. Third-party libraries / 第三方库</h2>
-  <p><b>EN</b> The conversion pipeline bundles two open-source libraries locally: Mozilla Readability (Apache-2.0) and Turndown (MIT). They run offline in your browser and make no requests.</p>
-  <p><b>中文</b> 转换管线本地打包了两个开源库：Mozilla Readability（Apache-2.0）与 Turndown（MIT），均在浏览器内离线运行、不发出任何请求。</p>
+  <p><b>EN</b> Three open-source libraries are bundled locally: Mozilla Readability (Apache-2.0), Turndown (MIT) and gpt-tokenizer 4.1.2 (MIT, see <code>shared/vendor/gpt-tokenizer.LICENSE</code>). They run offline in your browser and make no requests.</p>
+  <p><b>中文</b> 本地打包了三个开源库：Mozilla Readability（Apache-2.0）、Turndown（MIT）与 gpt-tokenizer 4.1.2（MIT，见 <code>shared/vendor/gpt-tokenizer.LICENSE</code>），均在浏览器内离线运行、不发出任何请求。</p>
 
   <h2>5. Pro purchases &amp; license activation / Pro 购买与许可激活</h2>
   <p><b>EN</b> If you purchase a Pro license, the transaction and related data (name, email, payment details) are processed by our payment provider (Paddle) under <a href="https://www.paddle.com/legal/privacy">their privacy policy</a>. WeMD stores your license key, purchase email and device ID locally in your browser, and the license server stores the same three fields to count device slots.</p>

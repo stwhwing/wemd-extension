@@ -101,6 +101,11 @@ const RUNNER_LIBS = [
   "/content/adapters/wechat.js",
   "/content/adapters/zhihu.js",
   "/content/adapters/juejin.js",
+  "/content/adapters/youtube.js",
+  "/content/adapters/x.js",
+  "/content/adapters/reddit.js",
+  "/content/adapters/github.js",
+  "/content/adapters/arxiv.js",
   "/content/extractor.js",
 ];
 

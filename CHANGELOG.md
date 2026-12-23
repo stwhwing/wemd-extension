@@ -3,10 +3,80 @@
 All notable changes to this project are documented here. This file ships with
 the extension and mirrors the "Recently updated" block on the landing page.
 
-## 0.4.8 — 2026-12-13 (拟发布态 / prepublish, not released)
+## 0.5.0 — 2026-12-23 (released)
 
-Status: **candidate build only**. No store submission has been made for this
-version. Publishing requires an explicit instruction from the owner.
+Status: **released on GitHub** (source + CWS / Edge / Firefox packages).
+Chrome Web Store 0.5.0 was submitted for review on 2026-12-23 (live store
+version remains 0.4.8 until approved and manually published). Edge and Firefox
+Add-ons remain on live 0.4.8; the 0.5.0 packages for those stores are attached
+to the GitHub release.
+
+### Added
+- **Offline GPT tokenizer** (Pro-free / all users): `shared/vendor/gpt-tokenizer.bundle.js`
+  (gpt-tokenizer 4.1.2, MIT, 3.8 MB) and `shared/tokenizer.js` expose
+  `WEMDTokenizer` with exact `o200k_base` / `cl100k_base` counts and an
+  explicitly labelled `estimate (chars/4)` mode. The popup token panel adds a
+  Tokenizer selector (`#tok-mode`); exact modes fall back to `chars/4` with an
+  explicit label if the bundled library is unavailable. No network calls.
+- **Pro Context Pack** in the batch page (`batch/batch.html` / `batch.js`):
+  select 2–10 open tabs from the current window, deduplicate URLs, isolate
+  per-source failures, preview up to 2,000 chars per source, generate a single
+  Markdown pack with YAML front-matter, source index, default task prompt
+  (`Use the sources below. Cite claims as [S1], [S2], …`), tokenizer selection
+  and a **warn-only** token budget (never truncates). Supports Copy and
+  Download `.md`. The optional `<all_urls>` permission gate is requested at
+  runtime; free users see the Pro gate. Classic Batch (front-matter template,
+  image bundling, D2) remains available in the Classic Batch tab.
+- **Five new local site adapters** under `content/adapters/`: YouTube watch
+  (title / channel / description body — **no captions downloaded**), X thread,
+  Reddit post + comments, GitHub repository README, and arXiv abs + HTML.
+  Together with WeChat / Zhihu / Juejin the registry now covers 8 sites. All
+  adapters run on cloned DOM locally, are try/catch isolated (fail-open to
+  generic Readability), and contain zero network APIs.
+- **Reproducible offline benchmark**: `checks/run_benchmark.py` runs the
+  8-page fixed offline fixture set (7 English fixtures + pydocs), writes
+  `docs/benchmark-data.json`, `docs/benchmark.html` and
+  `reports/BENCHMARK_RESULTS_v0.5.0.json`. This is an **8-page offline
+  benchmark, not a 50-page public benchmark**.
+- **Verification assets**: tokenizer vectors/perf, Context Pack unit/YAML/UI
+  tests, adapter fixtures, 0.4.8 Chinese-site golden regression, three-browser
+  real-extension regression (Chrome / Edge / Firefox), real download filename
+  and uniquify checks, network audit (static + runtime CDP zero requests), and
+  keyboard accessibility evidence.
+
+### Changed
+- `manifest.json` version 0.5.0; source declares both `service_worker` and
+  `scripts` for background while packaged per platform (Chromium: service
+  worker only, no gecko fields; Firefox: scripts only with gecko fields kept).
+  Permissions are unchanged: 6 permissions + optional `<all_urls>`; no
+  `host_permissions`, no new permissions, no additional data collection.
+- `content/extractor.js` records `stats.rawChars` / `stats.mdChars` and only
+  takes the direct Markdown branch when a new site adapter returns one; the
+  WeChat / Zhihu / Juejin adapter files are byte-identical to 0.4.8.
+- `background.js` and `popup/popup.js` injection lists include the five new
+  adapters; the popup token panel uses the bundled tokenizer.
+- `README.md` / `PRIVACY.md`: document that token counting and Context Pack
+  assembly are local, clarify the `chars/4` estimate label, and add
+  gpt-tokenizer 4.1.2 (MIT) to the bundled third-party list.
+
+### Fixed
+- **Readability local patch (AMO lint hardening, 2026-12-23)**: replaced two
+  `innerHTML` assignments in `content/libs/readability.js` with `DOMParser` +
+  `importNode` / cloned-node DOM construction (the post-process DOM cache and
+  the noscript-content copy). Behaviour is unchanged and covered by the full
+  three-browser regression; the file is now intentionally different from the
+  0.4.8 baseline copy. AMO `addons-linter` warnings dropped from 3 to 1 (the
+  remaining one is the Android-only `gecko.data_collection_permissions`
+  minimum-version notice, documented in `reports/AMO_LINT_v0.5.0.md`).
+
+### Not included in 0.5.0
+- YouTube caption download/subtitles; Context Pack per-page selection or
+  element-level extraction; GitHub issues / Hacker News / Substack / Medium
+  adapters; cloud AI / MCP; pricing or landing-page redesign.
+
+## 0.4.8 — 2026-12-13 (published)
+
+Status: **published** on Firefox, Chrome and Edge (live 0.4.8 before the 0.5.0 release).
 
 ### Added
 - **Site-adapter framework** (`content/adapters/`): a registry plus first-party

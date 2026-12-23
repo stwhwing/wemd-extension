@@ -660,47 +660,68 @@
         // nothing — cloneWithShadow flattens open shadow roots instead.
         var useShadow = needsShadowClone(document);
         var clone = useShadow ? cloneWithShadow(document) : document.cloneNode(true);
-        // v0.4.8 site-adapter pass (CLONED DOM only, never the live page).
+        // v0.4.8/v0.5.0 site-adapter pass (CLONED DOM only, never the live page).
         // Rules are registered by content/adapters/*.js injected via RUNNER_LIBS.
         // fail-open: a broken adapter must never abort conversion.
+        var direct = null;
         try {
-          var siteResult = window.__wemdSiteRules.applySiteRules(clone, location.href);
+          var siteResult = window.__wemdSiteRules.applySiteRules(clone, location.href, {
+            turndown: function (html) { return makeTurndown().turndown(html); },
+          });
           if (siteResult.basis && basis === "full page") basis = siteResult.basis;
           Object.keys(siteResult.meta || {}).forEach(function (k) { meta[k] = siteResult.meta[k]; });
-        } catch (e) { /* adapter unavailable or failed: keep the 0.4.7 path */ }
-        // Remove no-JS fallback blocks and CSS-hidden chrome (stylesheets hide
-        // elements by class; Readability cannot see that on a detached clone).
-        clone.querySelectorAll("noscript") && Array.prototype.forEach.call(clone.querySelectorAll("noscript"), function (n) { n.remove(); });
-        // pruneHidden pairs original[i] <-> clone[i] positionally; that pairing
-        // only holds for a plain cloneNode (shadow flattening changes counts).
-        if (!useShadow) pruneHidden(document.body, clone.body || clone.querySelector("body") || clone);
-        // Preserve code language into a data attribute BEFORE Readability:
-        // it strips classes (even with keepClasses in some paths) but keeps
-        // data-* attributes. The fenced rule reads data-wemd-lang later.
-        // `highlight-default`/`-none` mean "no highlighting" — do not tag them.
-        Array.prototype.forEach.call(clone.querySelectorAll("pre code[class], pre[class], code[class]"), function (c) {
-          if (c.getAttribute("data-wemd-lang")) return;
-          var cls = c.getAttribute("class") || "";
-          var m = cls.match(/(?:language|lang|highlight)-([a-z0-9+#]+)/i);
-          if (!m && /\bmermaid\b/i.test(cls)) m = [null, "mermaid"];
-          if (m) {
-            var v = m[1].toLowerCase();
-            if (v !== "default" && v !== "none") c.setAttribute("data-wemd-lang", v);
+          if (siteResult.direct && siteResult.direct.md) direct = siteResult.direct;
+        } catch (e) { /* adapter unavailable or failed: keep the generic path */ }
+        if (direct) {
+          md = direct.md;
+          if (direct.title) title = direct.title;
+          basis = direct.basis || basis;
+        } else {
+          // Remove no-JS fallback blocks and CSS-hidden chrome (stylesheets hide
+          // elements by class; Readability cannot see that on a detached clone).
+          clone.querySelectorAll("noscript") && Array.prototype.forEach.call(clone.querySelectorAll("noscript"), function (n) { n.remove(); });
+          // pruneHidden pairs original[i] <-> clone[i] positionally; that pairing
+          // only holds for a plain cloneNode (shadow flattening changes counts).
+          if (!useShadow) pruneHidden(document.body, clone.body || clone.querySelector("body") || clone);
+          // Preserve code language into a data attribute BEFORE Readability:
+          // it strips classes (even with keepClasses in some paths) but keeps
+          // data-* attributes. The fenced rule reads data-wemd-lang later.
+          // `highlight-default`/`-none` mean "no highlighting" — do not tag them.
+          Array.prototype.forEach.call(clone.querySelectorAll("pre code[class], pre[class], code[class]"), function (c) {
+            if (c.getAttribute("data-wemd-lang")) return;
+            var cls = c.getAttribute("class") || "";
+            // MDN-style "brush: js" classes carry the language too.
+            var m = cls.match(/(?:language|lang|highlight)-([a-z0-9+#]+)/i) ||
+                    cls.match(/\bbrush:\s*([a-z0-9+#]+)/i);
+            if (!m && /\bmermaid\b/i.test(cls)) m = [null, "mermaid"];
+            if (m) {
+              var v = m[1].toLowerCase();
+              if (v !== "default" && v !== "none") c.setAttribute("data-wemd-lang", v);
+            }
+          });
+          // MDN renders a visible language label ("js") in an .example-header
+          // sibling above the <pre>; it is chrome, not article text.
+          Array.prototype.forEach.call(clone.querySelectorAll("pre[class]"), function (pre) {
+            if (!/\bbrush:\s*[a-z0-9+#]+/i.test(pre.getAttribute("class") || "")) return;
+            var prev = pre.previousElementSibling;
+            if (prev && prev.className && /(^|\s)example-header(\s|$)/.test(String(prev.className))) {
+              prev.remove();
+            }
+          });
+          var parsed = new Readability(clone, { keepClasses: true }).parse();
+          if (!parsed || !parsed.content) {
+            return { ok: false, code: "no_readable", error: "Readability 无法提取正文 / no readable content" };
           }
-        });
-        var parsed = new Readability(clone, { keepClasses: true }).parse();
-        if (!parsed || !parsed.content) {
-          return { ok: false, code: "no_readable", error: "Readability 无法提取正文 / no readable content" };
-        }
-        var tdGen = makeTurndown();
-        md = tdGen.turndown(parsed.content);
-        title = parsed.title || title;
-        // Shell pages (app homes, discovery feeds, login walls that slipped past
-        // the site adapters) yield tiny Readability fragments — report a friendly
-        // "nothing to extract" instead of junk output. (Real-device 2026-10-26:
-        // zhuanlan.zhihu.com discovery page -> 11-tok garbage output.)
-        if (meaningfulTextLen(parsed.content) < SHELL_MIN_CHARS) {
-          return { ok: false, code: "shell_page", error: "页面无可提取正文（可能是首页/发现页等导航壳）/ no readable content (app shell page)" };
+          var tdGen = makeTurndown();
+          md = tdGen.turndown(parsed.content);
+          title = parsed.title || title;
+          // Shell pages (app homes, discovery feeds, login walls that slipped past
+          // the site adapters) yield tiny Readability fragments — report a friendly
+          // "nothing to extract" instead of junk output. (Real-device 2026-10-26:
+          // zhuanlan.zhihu.com discovery page -> 11-tok garbage output.)
+          if (meaningfulTextLen(parsed.content) < SHELL_MIN_CHARS) {
+            return { ok: false, code: "shell_page", error: "页面无可提取正文（可能是首页/发现页等导航壳）/ no readable content (app shell page)" };
+          }
         }
       }
 
@@ -735,6 +756,8 @@
         meta: meta,
         feedLike: feedLike,
         stats: {
+          rawChars: rawHtml.length,
+          mdChars: md.length,
           rawTok: rawTok,
           mdTok: mdTok,
           savedTok: saved,

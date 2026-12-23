@@ -10,6 +10,10 @@ var I18N = {
     basis_prefix: "basis: ",
     selection_only: "Convert selection only",
     raw_label: "Original", saved_label: "Saved",
+    tok_mode_label: "Token count",
+    raw_est_label: "(chars/4 est.)",
+    tok_note_exact: function (label) { return "Markdown counted with " + label + "; Original is a chars/4 estimate."; },
+    tok_note_est: "chars/4 heuristic, CJK-biased",
     basis_note: "chars/4 heuristic, CJK-biased",
     copy_btn: "Copy Markdown", copied: "Copied ✓",
     download_btn: "Download .md", reconvert_btn: "Re-convert",
@@ -46,6 +50,10 @@ var I18N = {
     basis_prefix: "口径 / basis: ",
     selection_only: "仅转换选中内容",
     raw_label: "原文", saved_label: "节省",
+    tok_mode_label: "Token 计数",
+    raw_est_label: "（chars/4 估算）",
+    tok_note_exact: function (label) { return "Markdown 使用 " + label + " 精确计数；原文为 chars/4 估算。"; },
+    tok_note_est: "估算口径 chars/4，CJK 偏差较大",
     basis_note: "估算口径 chars/4，CJK 偏差较大",
     copy_btn: "复制 Markdown", copied: "已复制 ✓",
     download_btn: "下载 .md", reconvert_btn: "重新转换",
@@ -131,9 +139,82 @@ function applyLang() {
   // data-i18n, so switching language used to leave the previous language's
   // basis line on screen until the user pressed Re-convert.
   if (LAST) $("basis").textContent = t("basis_prefix") + LAST.basis;
+  updateTokenizerSelect();
+  if (LAST) renderStats();
 }
 
 function $(id) { return document.getElementById(id); }
+
+// --- token counting (v0.5.0) --------------------------------------------------
+// Exact GPT counts come from the locally bundled tokenizer; the raw-page number
+// stays an explicitly-labelled chars/4 estimate. Persisted per browser.
+var TOKEN_MODE = "o200k_base";
+
+function tokenizerApi() {
+  return (typeof WEMDTokenizer !== "undefined") ? WEMDTokenizer : null;
+}
+
+function updateTokenizerSelect() {
+  var sel = $("tok-mode");
+  var api = tokenizerApi();
+  if (!sel || !api) return;
+  var order = ["o200k_base", "cl100k_base", "chars4"];
+  sel.innerHTML = "";
+  order.forEach(function (id) {
+    var d = api.describe(id);
+    var opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = (LANG === "zh") ? d.zhLabel : d.label;
+    if (id === TOKEN_MODE) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.value = TOKEN_MODE;
+}
+
+function currentMdTokens() {
+  if (!LAST || !LAST.md) return 0;
+  var api = tokenizerApi();
+  return api ? api.countTokens(LAST.md, TOKEN_MODE) : (LAST.stats && LAST.stats.mdTok) || 0;
+}
+
+function renderStats() {
+  if (!LAST) return;
+  var api = tokenizerApi();
+  if (!api) {
+    // Defensive fallback only; the bundled tokenizer should always be present.
+    $("raw-tok").textContent = LAST.stats.rawTok.toLocaleString();
+    $("md-tok").textContent = LAST.stats.mdTok.toLocaleString();
+    $("saved-tok").textContent = LAST.stats.savedTok.toLocaleString();
+    $("saved-pct").textContent = LAST.stats.savedPct;
+    $("md-approx").classList.remove("hidden");
+    $("md-tok-label").textContent = LANG === "zh" ? "估算（chars/4）" : "estimate (chars/4)";
+    $("est-note").textContent = t("tok_note_est");
+    return;
+  }
+  var rawChars = (LAST.stats.rawChars != null) ? LAST.stats.rawChars : (LAST.stats.rawTok || 0) * 4;
+  var cmp = api.compareRawToMarkdown(rawChars, LAST.md, TOKEN_MODE);
+  $("raw-tok").textContent = cmp.rawEstimate.toLocaleString();
+  $("md-tok").textContent = cmp.mdTokens.toLocaleString();
+  $("saved-tok").textContent = cmp.saved.toLocaleString();
+  $("saved-pct").textContent = cmp.savedPct;
+  $("md-approx").classList.toggle("hidden", cmp.md.exact);
+  $("md-tok-label").textContent = cmp.md.exact
+    ? cmp.md.shortLabel
+    : (LANG === "zh" ? "估算（chars/4）" : "estimate (chars/4)");
+  $("est-note").textContent = cmp.md.exact
+    ? t("tok_note_exact")(LANG === "zh" ? cmp.md.zhLabel : cmp.md.label)
+    : t("tok_note_est");
+}
+
+function bindTokenizerUi() {
+  var sel = $("tok-mode");
+  if (!sel) return;
+  sel.addEventListener("change", function () {
+    TOKEN_MODE = sel.value || "o200k_base";
+    chrome.storage.local.set({ "wemd.tokmode.v1": TOKEN_MODE });
+    renderStats();
+  });
+}
 
 // D9 (2026-12-13, full-048 retest): the status line is written imperatively, so
 // it was the one piece of text applyLang() never touched — a hint shown before
@@ -157,10 +238,7 @@ function render(res) {
   $("title").textContent = res.title || "(untitled)";
   $("url").textContent = res.url || "";
   $("ver").textContent = chrome.runtime.getManifest().version;
-  $("raw-tok").textContent = res.stats.rawTok.toLocaleString();
-  $("md-tok").textContent = res.stats.mdTok.toLocaleString();
-  $("saved-tok").textContent = res.stats.savedTok.toLocaleString();
-  $("saved-pct").textContent = res.stats.savedPct;
+  renderStats();
   $("basis").textContent = t("basis_prefix") + res.basis;
   $("preview").textContent = res.md;
   ["stats", "preview", "copy", "download", "reconvert", "airow", "airow2"].forEach(function (id) {
@@ -310,6 +388,11 @@ var RUNNER_LIBS = [
   "/content/adapters/wechat.js",
   "/content/adapters/zhihu.js",
   "/content/adapters/juejin.js",
+  "/content/adapters/youtube.js",
+  "/content/adapters/x.js",
+  "/content/adapters/reddit.js",
+  "/content/adapters/github.js",
+  "/content/adapters/arxiv.js",
   "/content/extractor.js",
 ];
 
@@ -474,7 +557,7 @@ function sendToAI(id) {
   var url = (target.prefill && prompt.length <= PREFILL_LIMIT) ? target.prefill + encodeURIComponent(prompt) : target.base;
   var copyThen = function () {
     return navigator.clipboard.writeText(prompt).then(function () {
-      showToast(t("toast_copied")(LAST.stats.mdTok));
+      showToast(t("toast_copied")(currentMdTokens()));
     }).catch(function () {
       showToast(t("toast_clip_fail"));
     });
@@ -642,8 +725,13 @@ $("lang-zh").addEventListener("click", function () {
   applyLang();
 });
 
-chrome.storage.local.get(["lang", "wemd.fm.v1"], function (s) {
+chrome.storage.local.get(["lang", "wemd.fm.v1", "wemd.tokmode.v1"], function (s) {
   LANG = s.lang || "en";
+  TOKEN_MODE = (typeof WEMDTokenizer !== "undefined")
+    ? WEMDTokenizer.normalizeMode(s["wemd.tokmode.v1"])
+    : "o200k_base";
+  updateTokenizerSelect();
+  bindTokenizerUi();
   applyLang();
   $("ver").textContent = chrome.runtime.getManifest().version;
   if (s && s["wemd.fm.v1"]) $("fmtext").value = s["wemd.fm.v1"];

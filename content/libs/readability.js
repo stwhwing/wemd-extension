@@ -1545,8 +1545,24 @@ Readability.prototype = {
       var textLength = this._getInnerText(articleContent, true).length;
       if (textLength < this._charThreshold) {
         parseSuccessful = false;
-        // eslint-disable-next-line no-unsanitized/property
-        page.innerHTML = pageCacheHtml;
+        // WeMD local patch (AMO lint UNSAFE_VAR_ASSIGNMENT): restore the cached
+        // page markup through an inert DOMParser document and DOM nodes instead
+        // of assigning page.innerHTML. Behaviour is equivalent: only elements
+        // copied from this page's own cached HTML are re-inserted.
+        var cacheDoc = new DOMParser().parseFromString(
+          pageCacheHtml,
+          "text/html"
+        );
+        while (page.firstChild) {
+          page.removeChild(page.firstChild);
+        }
+        for (
+          var cacheChild = cacheDoc.body.firstChild;
+          cacheChild;
+          cacheChild = cacheChild.nextSibling
+        ) {
+          page.appendChild(doc.importNode(cacheChild, true));
+        }
 
         this._attempts.push({
           articleContent,
@@ -1920,12 +1936,15 @@ Readability.prototype = {
         return;
       }
       var tmp = doc.createElement("div");
-      // We're running in the document context, and using unmodified
-      // document contents, so doing this should be safe.
-      // (Also we heavily discourage people from allowing script to
-      // run at all in this document...)
-      // eslint-disable-next-line no-unsanitized/property
-      tmp.innerHTML = noscript.innerHTML;
+      // WeMD local patch (AMO lint UNSAFE_VAR_ASSIGNMENT): clone the already
+      // parsed noscript child nodes into tmp instead of assigning innerHTML.
+      for (
+        var nsChild = noscript.firstChild;
+        nsChild;
+        nsChild = nsChild.nextSibling
+      ) {
+        tmp.appendChild(doc.importNode(nsChild, true));
+      }
 
       // If noscript has previous sibling and it only contains image,
       // replace it with noscript content. However we also keep old

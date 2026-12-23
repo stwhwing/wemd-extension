@@ -2,23 +2,61 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WeMD Batch</title>
   <style>
     :root { color-scheme: light dark; }
-    body { font: 14px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 720px; margin: 0 auto; padding: 24px; }
-    h1 { font-size: 18px; margin: 0 0 4px; }
-    .sub { color: #888; margin-bottom: 20px; }
-    button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 1px solid #bbb; background: #2b7fff; color: #fff; cursor: pointer; }
+    * { box-sizing: border-box; }
+    body { font: 14px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: #888; margin-bottom: 18px; }
+    button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #bbb; background: #2b7fff; color: #fff; cursor: pointer; }
     button.ghost { background: transparent; color: inherit; }
+    button.small { padding: 4px 10px; font-size: 12px; background: transparent; color: inherit; }
     button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #2b7fff; outline-offset: 2px; }
     #gate, #progress, #result, #err { margin-top: 16px; }
+    .card { border: 1px solid rgba(128,128,128,.28); border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
+    .card-title { font-weight: 700; margin-bottom: 4px; }
+    .hint { color: #888; font-size: 13px; margin-bottom: 8px; }
+    .modebar { display: flex; gap: 8px; margin: 18px 0 6px; border-bottom: 1px solid rgba(128,128,128,.25); padding-bottom: 8px; }
+    .modebar button[aria-selected="true"] { background: #2b7fff; color: #fff; border-color: #2b7fff; }
+    .modebar button[aria-selected="false"] { background: transparent; color: inherit; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0; }
+    .controls .full { grid-column: 1 / -1; }
+    .controls label { display: block; font-size: 12px; color: #777; margin-bottom: 3px; }
+    select, textarea { width: 100%; font: inherit; padding: 7px 8px; border-radius: 6px; border: 1px solid rgba(128,128,128,.45); background: transparent; color: inherit; }
+    textarea { resize: vertical; min-height: 58px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+    .reason { color: #c0392b; min-height: 1.2em; font-size: 13px; margin: 4px 0; }
+    .status { font-size: 13px; margin: 4px 0; }
+    .notes { font-size: 12px; color: #9a6700; margin: 6px 0; }
+    ul.src-list { list-style: none; padding: 0; margin: 8px 0 0; }
+    li.src-row { border-top: 1px solid rgba(128,128,128,.2); padding: 8px 0; }
+    .src-head { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .src-check { display: flex; gap: 6px; align-items: flex-start; flex: 1 1 52%; min-width: 220px; cursor: pointer; }
+    .src-check input { margin-top: 3px; }
+    .src-title { font-weight: 600; word-break: break-word; }
+    .src-url { display: block; color: #888; font-size: 12px; word-break: break-all; }
+    .src-state { font-size: 12px; white-space: nowrap; padding-top: 2px; }
+    .src-state.ok { color: #2a9d3f; }
+    .src-state.bad { color: #c0392b; }
+    .src-state.skip { color: #9a6700; }
+    .src-tokens { font-size: 12px; color: #777; white-space: nowrap; }
+    .src-error { color: #c0392b; font-size: 12px; margin: 4px 0 0 22px; word-break: break-word; }
+    .src-preview { margin: 6px 0 0 22px; background: rgba(128,128,128,.12); padding: 8px; border-radius: 6px; max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 12px; }
+    .src-preview-wrap { margin-left: 22px; }
+    #pack-stats { font-weight: 600; margin: 8px 0 4px; }
+    #budget-status { font-size: 13px; margin: 4px 0; }
+    #budget-status.over { color: #c0392b; }
     .row { padding: 6px 0; border-bottom: 1px solid rgba(128,128,128,.2); display: flex; justify-content: space-between; gap: 12px; }
     .row .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
     .row .s { color: #2a9d3f; white-space: nowrap; }
     .row .s.bad { color: #c0392b; }
-    pre { background: rgba(128,128,128,.12); padding: 12px; border-radius: 8px; max-height: 320px; overflow: auto; white-space: pre-wrap; }
+    pre { background: rgba(128,128,128,.12); padding: 12px; border-radius: 8px; max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
     .optrow { display: block; margin: 10px 0; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+    #pack-preview { max-height: 260px; }
   </style>
 </head>
 <body>
@@ -26,22 +64,101 @@
   <div class="sub" id="sub"></div>
 
   <div id="gate">
-    <div id="gate-msg"></div>
-    <label id="imgrow" class="optrow hidden"><input type="checkbox" id="withimg" /> <span id="imglabel"></span></label>
-    <button id="start" class="hidden"></button>
-    <button id="grant" class="hidden"></button>
+    <div id="gate-msg" role="status"></div>
   </div>
 
-  <div id="progress" class="hidden">
-    <div id="p-line"></div>
-    <div id="p-rows"></div>
-  </div>
+  <div id="app" class="hidden">
+    <div class="modebar" role="tablist" aria-label="Mode">
+      <button id="tab-pack" role="tab" aria-selected="true" aria-controls="pack-panel" type="button">Context Pack</button>
+      <button id="tab-classic" role="tab" aria-selected="false" aria-controls="classic-panel" type="button">Classic Batch</button>
+    </div>
 
-  <div id="result" class="hidden"><pre id="preview"></pre></div>
-  <div id="err"></div>
+    <section id="pack-panel" role="tabpanel" aria-labelledby="tab-pack">
+      <div id="perm-gate" class="card hidden">
+        <div class="card-title" id="perm-title"></div>
+        <p class="hint" id="perm-msg"></p>
+        <div class="actions">
+          <button id="perm-grant" type="button"></button>
+        </div>
+        <div id="perm-reason" class="reason" role="status" aria-live="polite"></div>
+      </div>
+      <div id="pack-body">
+      <div class="card">
+        <div class="card-title" id="pack-title"></div>
+        <div class="hint" id="pack-hint"></div>
+
+        <div class="card-title" id="sources-label"></div>
+        <div class="hint" id="sources-default-note"></div>
+        <ul class="src-list" id="pack-sources" aria-labelledby="sources-label"></ul>
+        <div class="hint" id="pack-empty"></div>
+
+        <div id="selection-reason" class="reason" role="status" aria-live="polite"></div>
+
+        <div class="controls">
+          <div>
+            <label for="tok-mode" id="tok-label"></label>
+            <select id="tok-mode">
+              <option value="o200k_base">o200k_base (exact GPT tokens)</option>
+              <option value="cl100k_base">cl100k_base (exact GPT tokens)</option>
+              <option value="chars4">estimate (chars/4)</option>
+            </select>
+          </div>
+          <div>
+            <label for="budget" id="budget-label"></label>
+            <select id="budget">
+              <option value="none">No limit</option>
+              <option value="8000">8k tokens</option>
+              <option value="16000">16k tokens</option>
+              <option value="32000">32k tokens</option>
+            </select>
+          </div>
+          <div class="full">
+            <label for="task-input" id="task-label"></label>
+            <textarea id="task-input" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="pack-generate" type="button"></button>
+          <button id="pack-copy" type="button" disabled></button>
+          <button id="pack-download" type="button" class="ghost" disabled></button>
+        </div>
+
+        <div id="pack-status" class="status" role="status" aria-live="polite"></div>
+        <div id="pack-notes" class="notes" role="status" aria-live="polite"></div>
+        <div id="pack-stats" class="hidden"></div>
+        <div id="budget-status" class="status" role="status" aria-live="polite"></div>
+        <div id="pack-preview-wrap" class="hidden">
+          <div class="hint" id="pack-preview-label"></div>
+          <pre id="pack-preview" tabindex="0"></pre>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section id="classic-panel" role="tabpanel" aria-labelledby="tab-classic" class="hidden">
+      <div class="card">
+        <div class="card-title" id="classic-title"></div>
+        <div class="hint" id="classic-hint"></div>
+        <label id="imgrow" class="optrow"><input type="checkbox" id="withimg" /> <span id="imglabel"></span></label>
+        <button id="start" type="button"></button>
+        <button id="grant" type="button" class="hidden"></button>
+        <div id="classic-msg" class="reason" role="status" aria-live="polite"></div>
+      </div>
+      <div id="progress" class="hidden">
+        <div id="p-line"></div>
+        <div id="p-rows"></div>
+      </div>
+      <div id="result" class="hidden"><pre id="preview" tabindex="0"></pre></div>
+      <div id="err" class="status" role="status" aria-live="polite"></div>
+    </section>
+  </div>
 
   <script src="../shared/pro.js"></script>
   <script src="../shared/export-utils.js"></script>
+  <script src="../shared/vendor/gpt-tokenizer.bundle.js"></script>
+  <script src="../shared/tokenizer.js"></script>
+  <script src="../shared/context-pack.js"></script>
   <script src="batch.js"></script>
 </body>
 </html>

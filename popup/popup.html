@@ -49,13 +49,17 @@
   <label class="sel-only"><input type="checkbox" id="sel-only" /> <span data-i18n="selection_only">Convert selection only</span></label>
 
   <div id="stats" class="stats hidden">
+    <div class="tokmode-row">
+      <label for="tok-mode" data-i18n="tok_mode_label">Token count</label>
+      <select id="tok-mode" class="tokselect"></select>
+    </div>
     <div class="stat-row">
-      <span><span data-i18n="raw_label">Original</span> ≈ <b id="raw-tok"></b> tok</span>
-      <span>Markdown ≈ <b id="md-tok"></b> tok</span>
+      <span><span data-i18n="raw_label">Original</span> ≈ <b id="raw-tok"></b> tok <span class="toksub" data-i18n="raw_est_label">(chars/4 est.)</span></span>
+      <span>Markdown <span id="md-approx">≈</span> <b id="md-tok"></b> tok <span id="md-tok-label" class="toklabel"></span></span>
     </div>
     <div class="saved"><span data-i18n="saved_label">Saved</span> ≈ <b id="saved-tok"></b> tok（<span id="saved-pct"></span>%）</div>
     <div class="basis" id="basis"></div>
-    <div class="est" data-i18n="basis_note">chars/4 heuristic, CJK-biased</div>
+    <div class="est" id="est-note">chars/4 heuristic, CJK-biased</div>
   </div>
 
   <pre id="preview" class="preview hidden"></pre>
@@ -85,6 +89,8 @@
 
   <script src="../shared/pro.js"></script>
   <script src="../shared/export-utils.js"></script>
+  <script src="../shared/vendor/gpt-tokenizer.bundle.js"></script>
+  <script src="../shared/tokenizer.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

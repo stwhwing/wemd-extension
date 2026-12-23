@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WeMD · Page to Markdown (WeChat-ready)</title>
-<meta name="description" content="One-click page-to-Markdown in your browser — 100% local conversion, zero telemetry, with quantified token savings. WeChat-ready.">
+<meta name="description" content="One-click page-to-Markdown in your browser — 100% local conversion, zero telemetry, bundled offline GPT tokenizer and quantified token savings. WeChat-ready.">
 <style>
 :root{--fg:#1f2328;--muted:#57606a;--accent:#0969da;--ok:#1a7f37;--border:#d0d7de;--bg:#ffffff;--card:#f6f8fa}
 @media(prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#8b949e;--border:#30363d;--bg:#0d1117;--card:#161b22}}
@@ -35,11 +35,12 @@ footer a{color:var(--accent)}
 <div class="wrap">
   <h1>WeMD</h1>
   <div class="tag">Convert what a server-side fetcher can't see — logged-in docs, articles you've paid for, SPAs, WeChat's 3&nbsp;MB shell.<br>把服务端抓不到的页面，变成 AI 能读的 Markdown。</div>
-  <div class="zhh2">网页/公众号文章一键转干净 Markdown —— 本地转换零外发，实时显示 token 节省估算。</div>
+  <div class="zhh2">网页/公众号文章一键转干净 Markdown —— 本地转换零外发，0.5.0 内置离线 GPT tokenizer 与 Pro Context Pack。</div>
   <div>
     <span class="badge">🔒 100% local conversion</span>
     <span class="badge">🇨🇳 WeChat-ready 微信特化</span>
-    <span class="badge">📊 Token savings quantified</span>
+    <span class="badge">🔢 Offline GPT tokenizer 离线精确计数</span>
+    <span class="badge">📦 Pro Context Pack</span>
     <span class="badge">⚡ MV3 · No account</span>
   </div>
   <div style="margin:10px 0">
@@ -50,16 +51,17 @@ footer a{color:var(--accent)}
   <a class="cta alt" href="https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi">Install on Chrome</a>
   <a class="cta alt" href="https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj">Install on Edge</a>
   <a class="cta alt" href="https://github.com/stwhwing/wemd-extension">Source on GitHub</a>
-  <p class="note"><b>Firefox / Chrome / Edge 三端均已上线 0.4.8</b>。<br>Pro：批量合并导出、图片打包、front-matter 模板 — <b>$3.99/月 · $29/年 · $59 买断（含 14 天退款）</b>。免费版永久免费：单页 / 选区转换、token 面板、8 个 AI 一键发送。</p>
+  <p class="note"><b>Firefox / Edge 已上线 0.4.8；Chrome 0.5.0 审核中（线上 0.4.8）</b>；<b>0.5.0 源码与三端安装包已发布到 <a href="https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0">GitHub Releases</a></b>。<br>Pro：Context Pack、批量合并导出、图片打包、front-matter 模板 — <b>$3.99/月 · $29/年 · $59 买断（含 14 天退款）</b>。免费版永久免费：单页 / 选区转换、精确 token 面板、8 个 AI 一键发送。</p>
 
   <div id="recently-updated" style="margin:12px 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);font-size:14px">
-    <b>Recently updated · 持续更新</b> — <b>0.4.8</b> (2026-12-13)：浏览器升级不再吃掉 Pro 设备位（同一浏览器只占一个位）、
-    选区转换不再误报"此页无正文"、Firefox 右键菜单修复、批量导出三端真落盘、微信 1×1 SVG 追踪像素清除、切语言不再残留旧错误提示；
-    另含站点适配框架（微信 / 知乎 / 掘金）。<br>
-    <b>0.4.8</b> (2026-12-13, EN)：Pro device identity is version-invariant (one browser = one device slot),
-    selection conversion no longer prints a false "no article body" warning, Firefox context menus work,
-    batch export really writes files, WeChat SVG tracking pixels are stripped, and UI language switching
-    no longer leaves stale errors. Plus the site-adapter work (WeChat / Zhihu / Juejin).
+    <b>Recently updated · 持续更新</b> — <b>0.5.0</b> (2026-12-23)：新增随扩展打包的离线 GPT tokenizer（<code>o200k_base</code> / <code>cl100k_base</code> 精确计数，并保留明确标注的 <code>chars/4</code> 估算）、
+    Pro Context Pack（2–10 个标签页合并为一份 Markdown，带 YAML front-matter、来源索引、可选任务提示与只警告不截断的 token 预算）、
+    5 个新本地站点适配器（YouTube watch 不含字幕 / X thread / Reddit post + comments / GitHub README / arXiv），合计 8 个站点适配器；
+    权限与隐私边界不变。<br>
+    <b>0.5.0</b> (2026-12-23, EN)：bundled offline GPT tokenizer with exact <code>o200k_base</code> / <code>cl100k_base</code> counts (and a labelled <code>chars/4</code> estimate),
+    Pro Context Pack combining 2–10 tabs into one Markdown pack with YAML front-matter, source index, optional task prompt and a warn-only token budget,
+    plus five new local site adapters — YouTube watch (no captions downloaded), X threads, Reddit posts with comments, GitHub READMEs and arXiv abs/HTML —
+    for 8 local adapters in total. Permissions and privacy boundaries are unchanged.
   </div>
 
   <h2 id="start">三步上手 · 30 seconds</h2>
@@ -80,20 +82,25 @@ footer a{color:var(--accent)}
     <tr><td>WeChat articles (3MB shell) 微信公众号</td><td>⚠️ generic extraction; no WeChat-specific cleanup</td><td>✅ site-specific extraction: ≈1.32M → ≈483 tokens (99.96% fewer, chars/4)</td></tr>
   </table>
   <p class="note">Server-side comparison reflects default usage. Jina Reader supports forwarded cookies (<code>X-Set-Cookie</code>) for non-interactive sessions, but does not perform interactive login or MFA — see its <a href="https://jina.ai/zh-CN/reader/">docs</a>. WeMD uses the live browser session you already have.</p>
-  <p class="note"><b>Measured on real pages, 0.4.8 retest / 0.4.8 真机复测</b>：微信公众号长文 <b>1,320,081 → 483 tokens</b> · 知乎专栏 <b>105,084 → 904</b> · 掘金文章 <b>77,544 → 1,297</b> · Python 官方文档 <b>20,262 → 4,634</b>（保留 84 个代码围栏）· MDN <b>24,143 → 8,407</b>。三端（Chrome 158 / Edge 147 / Firefox 162）各跑一遍，42 格实测一致。Token counting uses the <b>chars/4 heuristic</b> — shown as ≈ before you paste, <b>free, always</b>.<br>token 用 chars/4 启发式估算并在面板上标注约等号，用来判断量级，不是精算账单。</p>
+  <p class="note"><b>0.5.0 offline benchmark (8 fixed samples) / 0.5.0 离线基准</b>：8/8 成功，输出合计 <b>121,568 字符 / 34,215 个 <code>o200k_base</code> token</b>（随扩展打包的 gpt-tokenizer 4.1.2 精确计数）。这是 <b>8 页离线基准，不是 50 页公开基准</b>；完整表格、方法与环境限制见 <a href="benchmark.html">Benchmark · 基准页</a>。<br>
+  <b>0.4.8 real-page retest / 真机复测（chars/4 估算）</b>：微信公众号长文 <b>1,320,081 → 483 tokens</b> · 知乎专栏 <b>105,084 → 904</b> · 掘金文章 <b>77,544 → 1,297</b> · Python 官方文档 <b>20,262 → 4,634</b>（保留 84 个代码围栏）· MDN <b>24,143 → 8,407</b>。0.4.8 时使用 chars/4 启发式；0.5.0 起弹窗默认使用离线 GPT tokenizer 精确计数，原始页面数字仍保留明确标注的 chars/4 估算。</p>
 
   <h2>See it in action · 实拍</h2>
-  <p><img src="screenshots/wemd-0.4.8-1-token.png" alt="A WeChat article: 1,320,081 chars of HTML in, 483 tokens of Markdown out" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
-  <p><img src="screenshots/wemd-0.4.8-2-ai.png" alt="Token savings, copy / download, batch button and eight AI assistants in one panel" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
-  <p><img src="screenshots/wemd-0.4.8-3-batch.png" alt="Pro batch conversion — merge tabs into one Markdown file" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
-  <p class="note">0.4.8 实拍 · Chrome 158 / 1280×800。上面三张的界面就是当前版本，不是示意图。</p>
+  <p><img src="screenshots/wemd-0.5.0-1-context-pack.png" alt="Pro Context Pack: combine selected tabs into one Markdown pack" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p><img src="screenshots/wemd-0.5.0-2-offline-tokenizer.png" alt="Offline GPT tokenizer in the WeMD popup" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p><img src="screenshots/wemd-0.5.0-3-site-adapters.png" alt="8 local site adapters: WeChat, Zhihu, Juejin, YouTube, X, Reddit, GitHub README, arXiv" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p><img src="screenshots/wemd-0.5.0-4-send-to-ai.png" alt="Send to AI — open your favourite assistant with the Markdown ready" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p><img src="screenshots/wemd-0.5.0-5-clean-markdown.png" alt="Clean Markdown output from a real web page" style="max-width:100%;border:1px solid var(--border);border-radius:10px"></p>
+  <p class="note">0.5.0 实拍 · Chrome 1280×800。上面五张的界面就是当前版本，不是示意图。</p>
 
   <h2>What it does · 它做什么</h2>
   <div class="grid">
     <div class="card"><h3>📄 Page → Markdown</h3><p>One click converts the page you're on into clean, LLM-ready Markdown — headings, links, code blocks and simple tables preserved.<br><br>一键把当前网页转为干净 Markdown：标题、链接、代码块、表格完整保留。</p></div>
     <div class="card"><h3>🇨🇳 WeChat-ready</h3><p>Deep extraction for WeChat official-account articles: real title, account name, publish time and the #js_content body — with lazy-loaded <code>data-src</code> images repaired.<br><br>微信公众号文章深度抽取：标题/公众号/时间/正文 + 懒加载图片修复。通用转 MD 工具对微信效果差，WeMD 专化处理。</p></div>
-    <div class="card"><h3>📊 Token savings, quantified</h3><p>See approximately how many tokens the conversion saves before you paste into an AI chat — measured with the chars/4 heuristic and labeled as such. Example: a WeChat page ≈ <b>1.1M → ≈905 tokens</b>.<br><br>粘贴给 AI 前，先看到"这次转换大概省了多少 token"。示例：某微信页 ≈ 111 万 → ≈905 tokens（chars/4 估算）。</p></div>
-    <div class="card"><h3>🔒 Fully local</h3><p>Page content never leaves your browser, and conversion makes zero network requests. One HTTPS call exists, and only when you activate a Pro license — license key + purchase email + a locally derived device ID, never page content. Conversion dies with the popup unless you save it.<br><br>网页内容永不离开浏览器，转换本身零网络请求。唯一的 HTTPS 调用只发生在你主动激活 Pro 时：许可密钥 + 购买邮箱 + 本地派生的设备标识，绝不含网页内容。转换结果随弹窗关闭而消失，除非你主动保存。</p></div>
+    <div class="card"><h3>🌐 8 local site adapters</h3><p>First-party local adapters for WeChat, Zhihu and Juejin, plus 0.5.0's YouTube watch (metadata + description, no captions downloaded), X threads, Reddit posts with comments, GitHub READMEs and arXiv abs/HTML.<br><br>8 个本地站点适配器：微信 / 知乎 / 掘金，加上 0.5.0 的 YouTube（不含字幕）/ X / Reddit / GitHub README / arXiv。</p></div>
+    <div class="card"><h3>🔢 Offline GPT tokenizer</h3><p>Exact <code>o200k_base</code> / <code>cl100k_base</code> counts from the bundled gpt-tokenizer 4.1.2 — computed on your machine, no API keys, no network. A clearly labelled <code>chars/4</code> estimate remains available.<br><br>随扩展打包的离线 GPT tokenizer：本机精确计数 <code>o200k_base</code> / <code>cl100k_base</code>；仍保留明确标注的 <code>chars/4</code> 估算。</p></div>
+    <div class="card"><h3>📦 Pro Context Pack</h3><p>Combine 2–10 selected tabs into one Markdown pack with YAML front-matter, source index, optional task prompt and a warn-only token budget (never truncates). Duplicate URLs deduplicated; per-source failures isolated.<br><br>Pro Context Pack：2–10 个标签页合并为一份 Markdown，带 YAML front-matter、来源索引与只警告不截断的预算。</p></div>
+    <div class="card"><h3>🔒 Fully local</h3><p>Page content never leaves your browser, and conversion, token counting and Context Pack assembly make zero network requests. One HTTPS call exists, and only when you activate a Pro license — license key + purchase email + a locally derived device ID, never page content.<br><br>网页内容永不离开浏览器；转换、token 计数与 Context Pack 均零网络请求。唯一的 HTTPS 调用只发生在你主动激活 Pro 时，绝不含网页内容。</p></div>
   </div>
 
   <h2>Pricing · 定价</h2>
@@ -101,8 +108,10 @@ footer a{color:var(--accent)}
     <tr><th></th><th>Free / 免费版</th><th>Pro</th></tr>
     <tr><td>Single page &amp; selection → Markdown 单页/选区转换</td><td>✅</td><td>✅</td></tr>
     <tr><td>Copy / download .md 复制/下载</td><td>✅</td><td>✅</td></tr>
-    <tr><td>Token savings panel token 节省面板</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Token panel with offline GPT tokenizer token 面板与离线精确计数</td><td>✅</td><td>✅</td></tr>
     <tr><td>WeChat deep extraction 微信特化抽取</td><td>✅</td><td>✅</td></tr>
+    <tr><td>8 local site adapters 本地站点适配器</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Pro Context Pack — combine 2–10 tabs 合并标签页</td><td>—</td><td>✅</td></tr>
     <tr><td>Batch convert all tabs 批量转换所有标签页</td><td>—</td><td>✅</td></tr>
     <tr><td>Custom front-matter templates 自定义模板</td><td>—</td><td>✅</td></tr>
     <tr><td>Image bundle download 图片打包下载</td><td>—</td><td>✅</td></tr>
@@ -113,7 +122,7 @@ footer a{color:var(--accent)}
   <p class="note"><b>三个方案的价格、对比与结账都在定价页</b>（Paddle 结账，支持银行卡 / PayPal，14 天无理由退款）· <a href="pricing.html">Pricing · 定价与购买 →</a><br>Free stays free forever: single page &amp; selection conversion, token panel, and Send-to-AI are never gated. 免费版永久免费，不设时间限制。</p>
 
   <h2>Privacy · 隐私</h2>
-  <p><b>Page content never leaves your browser.</b> Conversion runs entirely locally — no server, no telemetry, no analytics, no account. <b>Exactly one HTTPS call exists, and only when you activate a Pro license</b>: license key, purchase email, and a locally derived device ID (browser name + platform, version digits stripped). Your page content is never part of it.<br><br><b>网页内容永不离开浏览器。</b>转换全程本地完成，无服务器、无遥测、无统计、无需账号。<b>唯一的 HTTPS 请求只发生在你主动激活 Pro 时</b>：许可密钥、购买邮箱、本地派生的设备标识（浏览器名 + 平台，已剥掉版本号）。网页内容绝不在其中。</p>
+  <p><b>Page content never leaves your browser.</b> Conversion, token counting and Context Pack assembly run entirely locally — no server, no telemetry, no analytics, no account. <b>Exactly one HTTPS call exists, and only when you activate a Pro license</b>: license key, purchase email, and a locally derived device ID (browser name + platform, version digits stripped). Your page content is never part of it.<br><br><b>网页内容永不离开浏览器。</b>转换、token 计数与 Context Pack 拼装全程本地完成，无服务器、无遥测、无统计、无需账号。<b>唯一的 HTTPS 请求只发生在你主动激活 Pro 时</b>：许可密钥、购买邮箱、本地派生的设备标识（浏览器名 + 平台，已剥掉版本号）。网页内容绝不在其中。</p>
   <p>Permissions: <code>activeTab</code> / <code>scripting</code> (convert the page you act on), <code>contextMenus</code>, <code>clipboardWrite</code>, <code>downloads</code>, <code>storage</code>. No <code>host_permissions</code> — site access is optional and granted at runtime.<br>权限共 6 项，无 <code>host_permissions</code>；站点访问为运行期可选授权。激活数据保留与删除方式见完整政策。</p>
   <p>Full policy: <a href="privacy.html">Privacy Policy / 隐私政策</a> · Terms: <a href="terms.html">Terms of Service / 服务条款</a></p>
 
@@ -124,7 +133,7 @@ footer a{color:var(--accent)}
   <p>Questions, support or refunds: <b>wing@zyx.pink</b> · <a href="https://github.com/stwhwing/wemd-extension/issues">GitHub Issues</a></p>
 
   <footer>
-    © 2026 stwhwing · <a href="pricing.html">Pricing / 定价</a> · <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund.html">Refund Policy</a> · Contact: wing@zyx.pink · <a href="https://github.com/stwhwing/wemd-extension/issues">Issues / Feedback 反馈</a>
+    © 2026 stwhwing · <a href="pricing.html">Pricing / 定价</a> · <a href="benchmark.html">Benchmark / 基准</a> · <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund.html">Refund Policy</a> · Contact: wing@zyx.pink · <a href="https://github.com/stwhwing/wemd-extension/issues">Issues / Feedback 反馈</a>
   </footer>
 </div>
 <script type="application/ld+json">
@@ -137,8 +146,8 @@ footer a{color:var(--accent)}
   "operatingSystem": "Chrome, Microsoft Edge, Firefox",
   "url": "https://wemd.zyx.pink/",
   "downloadUrl": "https://github.com/stwhwing/wemd-extension/releases",
-  "softwareVersion": "0.4.8",
-  "description": "Convert any web page — including WeChat official-account articles — into clean Markdown entirely in your browser. Shows estimated token savings before you paste into an AI. No server, no account, no telemetry.",
+  "softwareVersion": "0.5.0",
+  "description": "Convert any web page — including WeChat official-account articles — into clean Markdown entirely in your browser. Bundled offline GPT tokenizer for exact o200k_base / cl100k_base counts, Pro Context Pack, and 8 local site adapters. No server, no account, no telemetry.",
   "author": { "@type": "Person", "name": "stwhwing", "url": "https://github.com/stwhwing" },
   "offers": [
     { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },

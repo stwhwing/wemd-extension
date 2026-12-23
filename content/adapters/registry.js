@@ -1,4 +1,4 @@
-// WeMD v0.4.8 site-adapter registry.
+// WeMD v0.5.0 site-adapter registry.
 // Injected BEFORE the per-site rule modules and extractor.js via RUNNER_LIBS.
 // Pure local DOM cleanup + metadata enrichment; ZERO network requests.
 (function () {
@@ -17,8 +17,11 @@
 
   // Single entry point called by extractor.js. Each rule is isolated: a broken
   // adapter must never break conversion (fail-open). Returns a plain result.
-  function applySiteRules(root, url) {
-    var out = { cleaned: 0, basis: "", meta: {}, matched: [] };
+  // v0.5.0 adds `extract(root, url, helpers)` for sites whose content needs a
+  // deterministic markdown shape (X thread, Reddit post+comments, YouTube …).
+  // helpers.turndown(html) converts an HTML fragment with WeMD's Turndown rules.
+  function applySiteRules(root, url, helpers) {
+    var out = { cleaned: 0, basis: "", meta: {}, matched: [], direct: null };
     if (!root) return out;
     matched(url || (location && location.href) || "", root).forEach(function (r) {
       try {
@@ -31,12 +34,30 @@
       } catch (e) {
         // fail-open: one bad rule must not abort extraction
       }
+      if (!out.direct && typeof r.extract === "function") {
+        try {
+          var d = r.extract(root, url, helpers || {});
+          if (d && d.md && String(d.md).trim()) {
+            out.direct = {
+              name: r.name,
+              title: d.title || "",
+              md: String(d.md),
+              basis: d.basis || r.basis || ("Site adapter: " + r.name),
+            };
+            if (d.meta) {
+              Object.keys(d.meta).forEach(function (k) { out.meta[k] = d.meta[k]; });
+            }
+          }
+        } catch (e2) {
+          // fail-open: Readability fallback still runs
+        }
+      }
     });
     return out;
   }
 
   window.__wemdSiteRules = {
-    version: "0.4.8",
+    version: "0.5.0",
     register: register,
     count: function () { return rules.length; },
     matched: matched,
