@@ -5,11 +5,12 @@ the extension and mirrors the "Recently updated" block on the landing page.
 
 ## 0.5.0 — 2026-12-23 (released)
 
-Status: **released on GitHub** (source + CWS / Edge / Firefox packages).
-Chrome Web Store 0.5.0 was submitted for review on 2026-12-23 (live store
-version remains 0.4.8 until approved and manually published). Edge and Firefox
-Add-ons remain on live 0.4.8; the 0.5.0 packages for those stores are attached
-to the GitHub release.
+Status: **released on GitHub and all three extension stores** (Chrome Web Store,
+Microsoft Edge Add-ons, Firefox AMO — all live on 0.5.0 as of 2026-12-25).
+Chrome Web Store 0.5.0 was submitted for review on 2026-12-23 and published on
+2026-12-25; Firefox AMO 0.5.0 was approved on 2026-12-24 and Edge Add-ons 0.5.0
+was published on 2026-12-25. The 0.5.0 packages for all three browsers are
+attached to the GitHub release.
 
 ### Added
 - **Offline GPT tokenizer** (Pro-free / all users): `shared/vendor/gpt-tokenizer.bundle.js`

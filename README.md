@@ -12,11 +12,11 @@
 
 | Browser | Store / package status | Install or download |
 |---|---|---|
-| Chrome | 🟡 **v0.5.0 in review** · live v0.4.8 | [Chrome Web Store](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) · [GitHub v0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
-| Edge | 🟢 **Live v0.4.8** · 0.5.0 package on GitHub | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) · [GitHub v0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
-| Firefox | 🟢 **Live v0.4.8** · 0.5.0 package on GitHub | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) · [GitHub v0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
+| Chrome | 🟢 **Live v0.5.0** | [Chrome Web Store](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) · [GitHub v0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
+| Edge | 🟢 **Live v0.5.0** | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) · [GitHub v0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
+| Firefox | 🟢 **Live v0.5.0** | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) · [GitHub v0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
 
-> Chrome Web Store 0.5.0 was submitted for review on 2026-12-23. The live Chrome store version is 0.4.8 until the update is approved and published. Edge and Firefox Add-ons remain on live 0.4.8; 0.5.0 packages for all three browsers are attached to the GitHub release.
+> As of 2026-12-25, Chrome Web Store, Microsoft Edge Add-ons and Firefox AMO all list v0.5.0. The 0.5.0 packages for all three browsers are also attached to the GitHub release.
 
 ## What's new in 0.5.0 / 0.5.0 更新
 

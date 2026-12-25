@@ -10,11 +10,11 @@
 
 | 浏览器 | 商店 / 安装包状态 | 安装或下载 |
 |---|---|---|
-| Chrome | 🟡 **0.5.0 审核中** · 线上 0.4.8 | [Chrome 应用商店](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) · [GitHub 0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
-| Edge | 🟢 **已上线 0.4.8** · 0.5.0 安装包见 GitHub | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) · [GitHub 0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
-| Firefox | 🟢 **已上线 0.4.8** · 0.5.0 安装包见 GitHub | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) · [GitHub 0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
+| Chrome | 🟢 **已上线 0.5.0** | [Chrome 应用商店](https://chromewebstore.google.com/detail/wemd-%C2%B7-page-to-markdown-w/aiijpaddpkdppaabanaafiffoiidamgi) · [GitHub 0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
+| Edge | 🟢 **已上线 0.5.0** | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/wemd-%C2%B7-page-to-markdown-/genfncfahlncmphhoaoomepbdooeiajj) · [GitHub 0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
+| Firefox | 🟢 **已上线 0.5.0** | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/wemd-page-to-markdown/) · [GitHub 0.5.0](https://github.com/stwhwing/wemd-extension/releases/tag/v0.5.0) |
 
-> Chrome 应用商店 0.5.0 已于 2026-12-23 提交审核；审核通过并手动发布前，Chrome 线上版本仍为 0.4.8。Edge / Firefox 扩展商店当前线上版本为 0.4.8；三端 0.5.0 安装包均已附在 GitHub Release。
+> 截至 2026-12-25，Chrome Web Store、Microsoft Edge Add-ons 与 Firefox AMO 当前线上版本均为 0.5.0；三端 0.5.0 安装包也均已附在 GitHub Release。
 
 ## 0.5.0 更新
 
